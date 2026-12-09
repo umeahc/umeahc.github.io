@@ -1629,6 +1629,7 @@ button {
   font-size: clamp(20px, 2.4vw, 26px);
   line-height: 1.46;
   letter-spacing: -0.022em;
+  text-wrap: balance;
   padding-right: 34px;
   margin-bottom: 8px;
 }
