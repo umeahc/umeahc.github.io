@@ -15,6 +15,16 @@
    - `date`: `YYYY-MM-DD` (정렬과 아카이브 월 구분에 사용)
 3. 각 섹션은 자기 종류의 최신 2편을 그리고, `전체 보기` 아카이브는 전체 글을 보여 줍니다.
 
+## 공유 카드 (og.jpg)
+
+- 원본: `documents/ilkwang-og-source/og-card.html` (1200×630). 브라우저로 열어 그대로 캡처한 뒤 JPEG(품질 90)로 저장해 `assets/og.jpg` 를 만듭니다.
+- 문구를 바꿀 때는 이 HTML과 `index.html` 의 `og:title`·`og:description`·`twitter:*` 를 함께 수정하고, `og:image` URL의 `?v=` 값을 올려 카카오·문자 미리보기 캐시를 갱신합니다.
+
+## 배경
+
+- 히어로·문의 섹션: 사진 없이 딥블루 그라데이션 + 은은한 그리드.
+- 동향 이슈(`#issues`): `assets/section-industry.jpg` 를 5.5% 블루톤 워시로 깔아 분위기만 냅니다(카드·글자 가독성 유지).
+
 ## 문의
 
 - 전화 010-6315-4177
