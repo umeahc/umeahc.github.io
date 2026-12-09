@@ -20,6 +20,12 @@
 - 원본: `documents/ilkwang-og-source/og-card.html` (1200×630). 브라우저로 열어 그대로 캡처한 뒤 JPEG(품질 90)로 저장해 `assets/og.jpg` 를 만듭니다.
 - 문구를 바꿀 때는 이 HTML과 `index.html` 의 `og:title`·`og:description`·`twitter:*` 를 함께 수정하고, `og:image` URL의 `?v=` 값을 올려 카카오·문자 미리보기 캐시를 갱신합니다.
 
+## 로고 (일광 = 태양 빛살)
+
+- 원본 벡터: `assets/logo.svg` (뷰박스 100×100, 16갈래 회전 빛살 + 정중앙 원형 코어, 딥네이비→로열→스카이블루 원뿔형 그라데이션). 헤더·푸터·소개 영역이 이 파일을 그대로 씁니다.
+- 파비콘: `assets/favicon.svg` (흰 원판 위 마크). 구형 브라우저·iOS용 PNG(`logo-icon-512.png`, `apple-touch-icon.png`)와 공유 카드용 `logo-symbol.png` 는 SVG를 브라우저로 렌더해 만든 파생본이며, 로고를 고칠 때는 SVG만 수정하고 파생 PNG를 다시 뽑습니다.
+- 마크는 16겹 회전 대칭이라 정중앙 정렬이 자동으로 유지됩니다(뷰박스 중심 50,50 / 마크 외곽 지름 94).
+
 ## 배경
 
 - 히어로·문의 섹션: 사진 없이 딥블루 그라데이션 + 은은한 그리드.
