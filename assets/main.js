@@ -762,7 +762,7 @@
     };
 
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
-    var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 20000);
+    var timer = window.setTimeout(function () { if (ctrl) ctrl.abort(); }, 12000);
 
     function fail() {
       window.clearTimeout(timer);

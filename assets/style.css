@@ -2192,6 +2192,7 @@ button {
   .hero h1 .line:nth-child(1) > span { animation-delay: .24s; }
   .hero h1 .line:nth-child(2) > span { animation-delay: .36s; }
   .hero h1 .line:nth-child(3) > span { animation-delay: .48s; }
+  .hero h1 .line:nth-child(4) > span { animation-delay: .58s; }
 
   .hero .sub { animation: hero-rise 1.05s var(--ease-out) .62s both; }
   .hero .actions { animation: hero-rise 1.05s var(--ease-out) .74s both; }
