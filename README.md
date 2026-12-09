@@ -2,7 +2,7 @@
 
 호남권 제조·중소기업의 기업인증 · 공공조달 · 정책자금 · 노무 · 법무 실무를 소개하는 단일 페이지 사이트입니다.
 
-- 배포: https://umeahc.github.io/
+- 배포: https://ikbiz.co.kr/
 - 구성: `index.html` (단일 페이지), `assets/style.css`, `assets/main.js`, `assets/og.png`
 - 외부 라이브러리 없음. Google Fonts(Noto Serif KR)만 사용하며, 차단 시 시스템 서체로 대체됩니다.
 

@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 
-Sitemap: https://umeahc.github.io/sitemap.xml
+Sitemap: https://ikbiz.co.kr/sitemap.xml
