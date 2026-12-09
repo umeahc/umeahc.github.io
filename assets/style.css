@@ -1,8 +1,48 @@
 /* ==========================================================================
    일광경영연구원 — ilkwang management research
    Modern advisory system: deep nordic blue, refined gold, snow white.
-   Sans-serif typography (Pretendard / SUIT), tight tracking, layered surfaces.
+   Type: Gmarket Sans (geometric Korean display) + Outfit (geometric Latin and
+   figures) for brand surfaces, Pretendard for running text.
    ========================================================================== */
+
+/* ── brand display faces ────────────────────────────────────────────────
+   Gmarket Sans — SIL Open Font License 1.1, commercial use and web
+   embedding permitted (© eBay Korea, drawn by Sandoll).
+   Outfit — SIL Open Font License 1.1 (Google Fonts).
+   Both sit in front of Pretendard, so any glyph the display face does not
+   carry falls back to the body face instead of a system font. */
+
+@font-face {
+  font-family: "Gmarket Sans";
+  font-style: normal;
+  font-weight: 300;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansLight.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Gmarket Sans";
+  font-style: normal;
+  font-weight: 500;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansMedium.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Gmarket Sans";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansBold.woff2") format("woff2");
+}
+
+@font-face {
+  font-family: "Gmarket Sans";
+  font-style: normal;
+  font-weight: 800;
+  font-display: swap;
+  src: url("https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansBold.woff2") format("woff2");
+}
 
 :root {
   /* palette */
@@ -26,6 +66,12 @@
   --sans: "Pretendard Variable", Pretendard, SUIT, "SUIT Variable",
           "Malgun Gothic", "맑은 고딕", "Apple SD Gothic Neo", system-ui,
           -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+  /* geometric Korean display — logo, headings, section titles */
+  --display: "Gmarket Sans", "Pretendard Variable", Pretendard, SUIT,
+             "Apple SD Gothic Neo", system-ui, sans-serif;
+  /* geometric Latin display — wordmark caps, labels, figures */
+  --latin: "Outfit", "Gmarket Sans", "Pretendard Variable", Pretendard,
+           system-ui, sans-serif;
 
   /* layout */
   --gutter: clamp(20px, 5vw, 48px);
@@ -71,10 +117,10 @@ body.is-locked {
 }
 
 h1, h2, h3, h4 {
-  font-family: var(--sans);
+  font-family: var(--display);
   color: var(--ink);
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.028em;
   line-height: 1.3;
   margin: 0;
 }
@@ -181,18 +227,20 @@ button {
 
 .brand-text strong {
   display: block;
-  font-size: clamp(18px, 1.45vw, 21px);
-  font-weight: 800;
-  letter-spacing: -0.038em;
+  font-family: var(--display);
+  font-size: clamp(19px, 1.5vw, 22px);
+  font-weight: 700;
+  letter-spacing: -0.026em;
   line-height: 1.16;
   color: inherit;
 }
 
 .brand-text span {
   display: block;
+  font-family: var(--latin);
   font-size: clamp(7.6px, 0.62vw, 9px);
-  font-weight: 700;
-  letter-spacing: .19em;
+  font-weight: 600;
+  letter-spacing: .24em;
   line-height: 1.4;
   margin-top: 4px;
   white-space: nowrap;
@@ -210,9 +258,10 @@ button {
 
 .nav a {
   position: relative;
+  font-family: var(--display);
   font-size: 13.5px;
   font-weight: 500;
-  letter-spacing: -0.01em;
+  letter-spacing: -0.005em;
   color: rgba(255, 255, 255, 0.72);
   transition: color .3s var(--ease-out);
 }
@@ -379,6 +428,7 @@ button {
   border: 1px solid rgba(255, 255, 255, .16);
   border-radius: 999px;
   background: rgba(255, 255, 255, .05);
+  font-family: var(--latin);
   font-size: 11px;
   font-weight: 600;
   letter-spacing: .1em;
@@ -403,9 +453,10 @@ button {
 }
 
 .hero h1 {
-  font-size: clamp(35px, 5.4vw, 66px);
-  line-height: 1.22;
-  letter-spacing: -0.045em;
+  font-family: var(--display);
+  font-size: clamp(34px, 5.2vw, 64px);
+  line-height: 1.24;
+  letter-spacing: -0.028em;
   font-weight: 700;
   color: #fff;
 }
@@ -453,9 +504,10 @@ button {
   border-radius: 999px;
   background: #FFFFFF;
   color: var(--navy);
-  font-size: 14px;
-  font-weight: 700;
-  letter-spacing: -0.01em;
+  font-family: var(--display);
+  font-size: 14.5px;
+  font-weight: 500;
+  letter-spacing: -0.005em;
   box-shadow: 0 20px 44px -24px rgba(0, 0, 0, .8);
   transition: background-color .35s var(--ease-out), transform .35s var(--ease-out), box-shadow .35s var(--ease-out);
 }
@@ -514,9 +566,10 @@ button {
   background: rgba(143, 195, 234, .12);
   border: 1px solid rgba(143, 195, 234, .28);
   color: #B9D9F2;
+  font-family: var(--latin);
   font-size: 10.5px;
   font-weight: 600;
-  letter-spacing: .1em;
+  letter-spacing: .14em;
   text-transform: uppercase;
   white-space: nowrap;
 }
@@ -529,9 +582,10 @@ button {
 }
 
 .panel-code {
+  font-family: var(--latin);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: .2em;
+  letter-spacing: .22em;
   color: rgba(255, 255, 255, .38);
 }
 
@@ -551,9 +605,10 @@ button {
 }
 
 .stat dt {
+  font-family: var(--latin);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: .14em;
+  letter-spacing: .18em;
   text-transform: uppercase;
   color: rgba(169, 210, 240, .9);
   margin-bottom: 6px;
@@ -561,11 +616,20 @@ button {
 
 .stat dd {
   margin: 0;
+  font-family: var(--latin);
   font-size: 28px;
   font-weight: 700;
-  letter-spacing: -0.04em;
+  letter-spacing: -0.015em;
   line-height: 1.1;
   color: #fff;
+}
+
+/* licence-number cell reads as a mark, not a figure */
+.stat dd.lic {
+  font-size: 17px;
+  letter-spacing: 0.005em;
+  font-weight: 500;
+  padding-top: 4px;
 }
 
 .stat span {
@@ -618,9 +682,10 @@ button {
 
 .hero-facts span {
   display: block;
+  font-family: var(--latin);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: .16em;
+  letter-spacing: .2em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, .4);
   margin-bottom: 5px;
@@ -647,9 +712,10 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 9px;
+  font-family: var(--latin);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .16em;
+  font-weight: 600;
+  letter-spacing: .2em;
   text-transform: uppercase;
   color: var(--accent-deep);
   margin-bottom: 16px;
@@ -681,9 +747,10 @@ button {
 }
 
 .sec-head h2 {
-  font-size: clamp(26px, 3.2vw, 42px);
-  line-height: 1.28;
+  font-size: clamp(26px, 3.3vw, 43px);
+  line-height: 1.3;
   font-weight: 700;
+  letter-spacing: -0.026em;
 }
 
 .sec-head .desc {
@@ -712,8 +779,9 @@ button {
 .split-aside { position: sticky; top: 112px; }
 
 .split-aside h2 {
-  font-size: clamp(27px, 3.2vw, 40px);
-  line-height: 1.28;
+  font-size: clamp(27px, 3.3vw, 41px);
+  line-height: 1.3;
+  letter-spacing: -0.026em;
 }
 
 .split-aside .desc {
@@ -781,18 +849,20 @@ button {
 .svc-row:focus-visible::before { transform: scaleY(1); }
 
 .svc-num {
+  font-family: var(--latin);
   font-size: 12px;
-  font-weight: 700;
-  letter-spacing: .06em;
+  font-weight: 600;
+  letter-spacing: .12em;
   color: var(--accent-deep);
   align-self: start;
   padding-top: 4px;
 }
 
 .svc-title {
-  font-size: clamp(19px, 1.9vw, 23px);
+  font-family: var(--display);
+  font-size: clamp(20px, 1.95vw, 24px);
   font-weight: 700;
-  letter-spacing: -0.035em;
+  letter-spacing: -0.022em;
   line-height: 1.35;
   color: var(--ink);
   transition: color .35s var(--ease-out);
@@ -907,17 +977,19 @@ button {
 }
 
 .brief-idx {
+  font-family: var(--latin);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .12em;
+  font-weight: 600;
+  letter-spacing: .16em;
   color: #B4BECB;
 }
 
 .brief-card h3 {
-  font-size: clamp(16.5px, 1.6vw, 19.5px);
+  font-family: var(--display);
+  font-size: clamp(17px, 1.62vw, 20px);
   line-height: 1.5;
-  letter-spacing: -0.03em;
-  font-weight: 700;
+  letter-spacing: -0.018em;
+  font-weight: 500;
   max-width: 23em;
   transition: color .35s var(--ease-out);
 }
@@ -993,9 +1065,10 @@ button {
 }
 
 .case-num {
+  font-family: var(--latin);
   font-size: 11px;
-  font-weight: 700;
-  letter-spacing: .12em;
+  font-weight: 600;
+  letter-spacing: .18em;
   color: var(--accent-deep);
 }
 
@@ -1012,9 +1085,11 @@ button {
 }
 
 .case-item h3 {
-  font-size: 17px;
+  font-family: var(--display);
+  font-size: 17.5px;
   line-height: 1.5;
-  letter-spacing: -0.03em;
+  letter-spacing: -0.018em;
+  font-weight: 500;
   margin-bottom: 10px;
 }
 
@@ -1041,8 +1116,8 @@ button {
 
 .profile-head h2 {
   font-size: clamp(23px, 2.6vw, 31px);
-  line-height: 1.45;
-  letter-spacing: -0.04em;
+  line-height: 1.46;
+  letter-spacing: -0.026em;
 }
 
 .monogram {
@@ -1071,9 +1146,10 @@ button {
 .monogram span img { width: 32px; height: auto; display: block; }
 
 .monogram small {
+  font-family: var(--latin);
   font-size: 8.4px;
-  font-weight: 700;
-  letter-spacing: .16em;
+  font-weight: 600;
+  letter-spacing: .2em;
   line-height: 1.45;
   color: rgba(143, 195, 234, .82);
 }
@@ -1126,8 +1202,8 @@ button {
 }
 
 .visit h3 {
-  font-size: 17px;
-  letter-spacing: -0.03em;
+  font-size: 17.5px;
+  letter-spacing: -0.02em;
   margin-bottom: 8px;
 }
 
@@ -1215,8 +1291,8 @@ button {
 .contact h2 {
   color: #fff;
   font-size: clamp(25px, 3vw, 36px);
-  line-height: 1.34;
-  letter-spacing: -0.04em;
+  line-height: 1.36;
+  letter-spacing: -0.026em;
 }
 
 .contact .lead {
@@ -1248,9 +1324,10 @@ button {
 .contact-direct a:hover { color: var(--accent); }
 
 .contact-direct .k {
+  font-family: var(--latin);
   font-size: 10px;
   font-weight: 600;
-  letter-spacing: .16em;
+  letter-spacing: .2em;
   text-transform: uppercase;
   color: rgba(255, 255, 255, .42);
 }
@@ -1420,16 +1497,19 @@ button {
 }
 
 .foot-txt b {
-  font-size: 12.5px;
-  font-weight: 600;
+  font-family: var(--display);
+  font-size: 13px;
+  font-weight: 700;
+  letter-spacing: -0.018em;
   color: rgba(255, 255, 255, .78);
 }
 
 .foot-txt small {
   margin-top: 2px;
+  font-family: var(--latin);
   font-size: 7px;
-  font-weight: 700;
-  letter-spacing: .16em;
+  font-weight: 600;
+  letter-spacing: .2em;
   color: rgba(143, 195, 234, .62);
 }
 
@@ -1531,18 +1611,20 @@ button {
   border-radius: 999px;
   background: var(--accent-soft);
   border: 1px solid #D3E4F4;
+  font-family: var(--latin);
   font-size: 10px;
-  font-weight: 700;
-  letter-spacing: .1em;
+  font-weight: 600;
+  letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--accent-deep);
   margin-bottom: 16px;
 }
 
 .modal-panel h2 {
+  font-family: var(--display);
   font-size: clamp(20px, 2.4vw, 26px);
-  line-height: 1.45;
-  letter-spacing: -0.035em;
+  line-height: 1.46;
+  letter-spacing: -0.022em;
   padding-right: 34px;
   margin-bottom: 8px;
 }
@@ -1565,10 +1647,10 @@ button {
 }
 
 .modal-body h4 {
-  font-family: var(--sans);
+  font-family: var(--latin);
   font-size: 11px;
   font-weight: 700;
-  letter-spacing: .12em;
+  letter-spacing: .16em;
   text-transform: uppercase;
   color: var(--accent-deep);
   margin: 28px 0 10px;
@@ -1625,9 +1707,10 @@ button {
 
 .modal-body .tip strong {
   display: block;
+  font-family: var(--latin);
   font-size: 10.5px;
   font-weight: 700;
-  letter-spacing: .1em;
+  letter-spacing: .14em;
   text-transform: uppercase;
   color: var(--accent-deep);
   margin-bottom: 7px;
