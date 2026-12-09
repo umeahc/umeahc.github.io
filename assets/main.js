@@ -659,7 +659,10 @@
   var sendBtn = document.getElementById("send-btn");
   var copyBtn = document.getElementById("copy-btn");
   var MAIL = "rcm79@naver.com";
-  var ENDPOINT = "https://formsubmit.co/ajax/" + MAIL;
+  /* Static Forms (staticforms.dev) — rcm79@naver.com 으로 전달되는 폼 엔드포인트.
+     apiKey는 공개되어도 제출만 할 수 있고, 받은 문의를 읽거나 대시보드에 들어갈 수는 없습니다. */
+  var ENDPOINT = "https://api.staticforms.dev/submit";
+  var API_KEY = "sf_2b54f61283547a8165faa476";
   var sending = false;
 
   function readForm() {
@@ -751,14 +754,14 @@
     setStatus("문의를 보내는 중입니다…");
 
     var payload = {
+      "apiKey": API_KEY,
+      "subject": "[홈페이지 문의] " + d.company + (d.area ? " · " + d.area : ""),
       "업체명": d.company,
       "담당자": d.name,
       "연락처": d.phone || "-",
       "관심 분야": d.area || "-",
       "문의 내용": d.message || "-",
-      "_subject": "[홈페이지 문의] " + d.company + (d.area ? " · " + d.area : ""),
-      "_template": "table",
-      "_captcha": "false"
+      "honeypot": ""
     };
 
     var ctrl = ("AbortController" in window) ? new AbortController() : null;
@@ -779,7 +782,7 @@
       .then(function (res) { return res.json(); })
       .then(function (data) {
         window.clearTimeout(timer);
-        if (data && String(data.success) === "true") {
+        if (data && data.success === true) {
           setSending(false);
           form.reset();
           showDone();

@@ -5,7 +5,7 @@
 - 배포: https://ikbiz.co.kr/
 - 구성: `index.html` (단일 페이지), `assets/style.css`, `assets/main.js`, `assets/og.jpg`
 - 외부 라이브러리 없음. Google Fonts 및 Pretendard CDN을 사용하며, 차단 시 시스템 서체로 대체됩니다.
-- 문의 폼: FormSubmit AJAX 엔드포인트(`https://formsubmit.co/ajax/rcm79@naver.com`)로 페이지 안에서 바로 전송합니다. 첫 제출 후 수신 주소로 오는 인증 메일의 `Activate Form` 링크를 한 번 눌러야 실제 메일이 전달됩니다. 인증 전 제출분은 30일간 보관 후 전달됩니다.
+- 문의 폼: Static Forms 엔드포인트(`https://api.staticforms.dev/submit`, apiKey `sf_2b54f61283547a8165faa476`)로 페이지 안에서 바로 전송합니다. 문의는 `rcm79@naver.com` 으로 오고, 대시보드는 https://www.staticforms.dev/app 에서 같은 메일의 로그인 코드로 들어갑니다. 무료 한도는 30일마다 250건입니다.
 
 ## 글 올리기 (실무 칼럼 / 동향 이슈)
 
