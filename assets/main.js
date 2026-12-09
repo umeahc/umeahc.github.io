@@ -54,6 +54,7 @@
 
   /* ── eased anchor scrolling ───────────────────────────────────────── */
   var scrolling = false;
+  var scrollToken = 0;
 
   function scrollToY(targetY) {
     if (reduced()) {
@@ -67,6 +68,7 @@
 
     var dur = Math.min(1050, Math.max(480, Math.abs(dist) * 0.5));
     var t0 = null;
+    var token = ++scrollToken;
 
     // the document's native smooth scroll would fight the frame-by-frame loop
     var prevBehavior = doc.style.scrollBehavior;
@@ -78,6 +80,7 @@
     }
 
     function step(now) {
+      if (token !== scrollToken) return;      // superseded or cancelled
       if (t0 === null) t0 = now;
       var p = Math.min(1, (now - t0) / dur);
       window.scrollTo(0, Math.round(startY + dist * ease(p)));
@@ -94,6 +97,7 @@
 
   function stopScroll() {
     if (!scrolling) return;
+    scrollToken++;
     scrolling = false;
     doc.style.scrollBehavior = "";
   }
