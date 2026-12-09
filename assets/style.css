@@ -363,6 +363,12 @@ button {
   .brand-text span { font-size: 7.6px; letter-spacing: .15em; word-spacing: .4em; margin-top: 4px; }
 }
 
+@media (min-width: 520px) and (max-width: 820px) {
+  /* wider phones/tablets: keep the links grouped left, pill on the far right */
+  .nav { justify-content: flex-start; }
+  .nav .nav-cta { margin-left: auto; padding: 7px 16px; font-size: 13px; }
+}
+
 @media (max-width: 430px) {
   .nav { gap: 10px; }
   .nav a { font-size: 12px; }
