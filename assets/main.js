@@ -10,8 +10,9 @@
 
   var doc = document.documentElement;
 
-  /* ── header state ─────────────────────────────────────────────────── */
+  /* ── header state / scroll progress ───────────────────────────────── */
   var head = document.getElementById("head");
+  var prog = document.getElementById("scroll-progress");
   var ticking = false;
 
   function syncHead() {
@@ -20,13 +21,22 @@
     ticking = false;
   }
 
+  function syncProgress() {
+    if (!prog) return;
+    var range = doc.scrollHeight - window.innerHeight;
+    var p = range > 0 ? (window.pageYOffset || doc.scrollTop) / range : 0;
+    p = p < 0 ? 0 : p > 1 ? 1 : p;
+    prog.style.transform = "scaleX(" + p.toFixed(4) + ")";
+  }
+
   window.addEventListener("scroll", function () {
     if (!ticking) {
       ticking = true;
-      window.requestAnimationFrame(syncHead);
+      window.requestAnimationFrame(function () { syncHead(); syncProgress(); });
     }
   }, { passive: true });
   syncHead();
+  syncProgress();
 
   /* ── column data ──────────────────────────────────────────────────────
      새 글을 올릴 때: 아래 COLS 맨 앞에 한 줄 추가하고,
@@ -212,6 +222,124 @@
   if (svcWide.addEventListener) svcWide.addEventListener("change", syncSvcMode);
   else if (svcWide.addListener) svcWide.addListener(syncSvcMode);
 
+  /* touch feedback on the service rows — narrow screens open the sheet */
+  svcItems.forEach(function (btn) {
+    btn.addEventListener("pointerdown", function (e) {
+      if (e.pointerType === "mouse" || reduced() || svcWide.matches) return;
+
+      var r = btn.getBoundingClientRect();
+      var size = Math.max(r.width, r.height) * 1.15;
+      var x = e.clientX - r.left;
+      var y = e.clientY - r.top;
+      if (!x && !y) { x = r.width / 2; y = r.height / 2; }
+
+      var ripple = document.createElement("span");
+      ripple.className = "svc-ripple";
+      ripple.setAttribute("aria-hidden", "true");
+      ripple.style.width = size + "px";
+      ripple.style.height = size + "px";
+      ripple.style.left = x + "px";
+      ripple.style.top = y + "px";
+      btn.appendChild(ripple);
+
+      var gone = false;
+      function clear() {
+        if (gone) return;
+        gone = true;
+        if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
+      }
+      ripple.addEventListener("animationend", clear);
+      window.setTimeout(clear, 900);
+    });
+  });
+
+  /* ── mobile swipe carousels ─────────────────────────────────────────
+     the briefing cards and the case cards scroll sideways with snapping on
+     phones; the dots below follow the position and jump on tap. */
+  var swipeGroups = [];
+
+  function cardStep(host) {
+    var first = host.firstElementChild;
+    if (!first) return 0;
+    var s = window.getComputedStyle(host);
+    var gap = parseFloat(s.columnGap || s.gap || "0") || 0;
+    return first.getBoundingClientRect().width + gap;
+  }
+
+  function swipeIndex(host) {
+    var step = cardStep(host);
+    if (!step) return 0;
+    var i = Math.round(host.scrollLeft / step);
+    return Math.max(0, Math.min(host.children.length - 1, i));
+  }
+
+  function syncDots(group) {
+    var host = group.host;
+    var dots = group.dots;
+    var range = host.scrollWidth - host.clientWidth;
+    dots.style.display = range > 4 ? "" : "none";
+    var i = swipeIndex(host);
+    Array.prototype.forEach.call(dots.children, function (d, j) {
+      if (j === i) d.setAttribute("aria-current", "true");
+      else d.removeAttribute("aria-current");
+    });
+  }
+
+  function buildSwipe(id, label) {
+    var host = document.getElementById(id);
+    if (!host || !host.children.length) return;
+
+    var dots = document.createElement("div");
+    dots.className = "swipe-dots";
+    dots.setAttribute("role", "group");
+    dots.setAttribute("aria-label", label + " 카드 넘기기");
+
+    Array.prototype.forEach.call(host.children, function (card, i) {
+      var b = document.createElement("button");
+      b.type = "button";
+      b.className = "swipe-dot";
+      b.setAttribute("aria-label", label + " " + (i + 1) + "번째 카드 보기");
+      if (i === 0) b.setAttribute("aria-current", "true");
+      b.addEventListener("click", function () {
+        var left = i * cardStep(host);
+        if (reduced() || !host.scrollTo) host.scrollLeft = left;
+        else host.scrollTo({ left: left, behavior: "smooth" });
+      });
+      dots.appendChild(b);
+    });
+
+    host.parentNode.insertBefore(dots, host.nextSibling);
+
+    var group = { host: host, dots: dots };
+    swipeGroups.push(group);
+
+    var queued = false;
+    host.addEventListener("scroll", function () {
+      if (queued) return;
+      queued = true;
+      window.requestAnimationFrame(function () { queued = false; syncDots(group); });
+    }, { passive: true });
+
+    syncDots(group);
+  }
+
+  buildSwipe("column-grid", "실무 칼럼");
+  buildSwipe("issue-grid", "동향 이슈");
+  buildSwipe("case-grid", "수행 사례");
+
+  var swipeMQ = window.matchMedia("(max-width: 768px)");
+  function refreshSwipes() {
+    swipeGroups.forEach(function (g) { syncDots(g); });
+  }
+  if (swipeMQ.addEventListener) swipeMQ.addEventListener("change", refreshSwipes);
+  else if (swipeMQ.addListener) swipeMQ.addListener(refreshSwipes);
+
+  var swipeTimer = null;
+  window.addEventListener("resize", function () {
+    window.clearTimeout(swipeTimer);
+    swipeTimer = window.setTimeout(refreshSwipes, 150);
+  });
+
   /* ── scroll reveal ────────────────────────────────────────────────── */
   var revealEls = document.querySelectorAll(".reveal");
 
@@ -223,6 +351,7 @@
   });
 
   if (!reduced() && "IntersectionObserver" in window) {
+    var narrowView = window.matchMedia("(max-width: 768px)");
     var io = new IntersectionObserver(function (entries) {
       entries.forEach(function (entry) {
         if (entry.isIntersecting) {
@@ -230,7 +359,10 @@
           io.unobserve(entry.target);
         }
       });
-    }, { rootMargin: "0px 0px -10% 0px", threshold: 0.12 });
+    }, {
+      rootMargin: narrowView.matches ? "0px 0px -6% 0px" : "0px 0px -10% 0px",
+      threshold: narrowView.matches ? 0.08 : 0.12
+    });
 
     revealEls.forEach(function (el) { io.observe(el); });
   } else {
@@ -565,13 +697,11 @@
     }
   });
 
-  /* ── section rail / background parallax / card tilt ───────────────── */
+  /* ── section rail ─────────────────────────────────────────────────── */
   var railLinks = Array.prototype.slice.call(document.querySelectorAll(".rail a"));
   var railSections = railLinks.map(function (a) {
     return document.getElementById(a.getAttribute("data-rail"));
   });
-  var heroMedia = document.querySelector(".hero-media");
-  var contactMedia = document.querySelector(".contact-media");
   var scrollTicking = false;
 
   function syncRail() {
@@ -591,30 +721,9 @@
     });
   }
 
-  function syncMedia() {
-    if (reduced()) {
-      if (heroMedia) heroMedia.style.transform = "";
-      if (contactMedia) contactMedia.style.transform = "";
-      return;
-    }
-
-    var y = window.pageYOffset || doc.scrollTop;
-
-    if (heroMedia) {
-      heroMedia.style.transform = "translate3d(0," + Math.min(y * 0.18, 90).toFixed(1) + "px,0)";
-    }
-
-    if (contactMedia && contactMedia.parentElement) {
-      var r = contactMedia.parentElement.getBoundingClientRect();
-      var p = (r.top + r.height / 2 - window.innerHeight / 2) / window.innerHeight;
-      p = Math.max(-1, Math.min(1, p));
-      contactMedia.style.transform = "translate3d(0," + (p * -34).toFixed(1) + "px,0)";
-    }
-  }
-
   function onScrollFrame() {
     syncRail();
-    syncMedia();
+    syncProgress();
     scrollTicking = false;
   }
 
@@ -627,7 +736,7 @@
   window.addEventListener("resize", onScrollFrame);
 
   syncRail();
-  syncMedia();
+  syncProgress();
 
   /* pointer-tracked tilt, fine pointers only */
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");

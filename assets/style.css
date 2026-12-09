@@ -401,48 +401,15 @@ button {
   pointer-events: none;
 }
 
-/* industry photograph under the gradient — parallax moves the frame,
-   the img itself keeps a slow ambient zoom */
-.hero-media {
-  position: absolute;
-  inset: -14% 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.hero-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 66% 50%;
-  filter: saturate(.82) contrast(1.04) brightness(.62);
-  transform-origin: 64% 46%;
-  animation: ambient 32s var(--ease-in-out) infinite alternate;
-  will-change: transform;
-}
-
-.hero-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(100deg, rgba(7, 26, 51, .97) 0%, rgba(8, 29, 56, .94) 30%, rgba(8, 29, 56, .74) 58%, rgba(7, 26, 51, .5) 100%),
-    linear-gradient(180deg, rgba(7, 26, 51, .7) 0%, rgba(7, 26, 51, .22) 38%, rgba(7, 26, 51, .9) 100%);
-}
-
-@keyframes ambient {
-  from { transform: scale(1.03); }
-  to   { transform: scale(1.11); }
-}
+/* the hero carries no photograph — a deep nordic gradient, a faint technical
+   grid and two slow glows hold the field on their own */
 
 .hero-bg .grid {
   position: absolute;
   inset: 0;
   background-image:
-    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
-    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+    linear-gradient(rgba(255, 255, 255, .055) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .055) 1px, transparent 1px);
   background-size: 76px 76px;
   -webkit-mask-image: radial-gradient(120% 90% at 55% 12%, #000 8%, transparent 74%);
   mask-image: radial-gradient(120% 90% at 55% 12%, #000 8%, transparent 74%);
@@ -1161,6 +1128,33 @@ button {
 
 /* ── two briefing sectors: 실무 칼럼 / 동향 이슈 ───────────────────────── */
 
+/* 동향 이슈 — a whisper of the industrial field behind the policy notes:
+   the photograph sits at ~6% opacity in a blue-grey tone, so the cards, the
+   labels and the body text keep their full contrast. */
+.section-soft {
+  position: relative;
+  overflow: hidden;
+  background: var(--snow);
+}
+
+.section-soft::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background: url("section-industry.jpg") 54% 44% / cover no-repeat;
+  filter: saturate(.45) contrast(1.02) blur(2.5px);
+  opacity: .055;
+  -webkit-mask-image: radial-gradient(72% 86% at 72% 34%, #000 0%, rgba(0, 0, 0, .55) 48%, transparent 78%);
+  mask-image: radial-gradient(72% 86% at 72% 34%, #000 0%, rgba(0, 0, 0, .55) 48%, transparent 78%);
+}
+
+.section-soft > .wrap {
+  position: relative;
+  z-index: 1;
+}
+
 .section-columns { border-top: 1px solid var(--line-soft); }
 
 .more-row {
@@ -1605,39 +1599,26 @@ button {
   color: rgba(255, 255, 255, .7);
 }
 
+/* the same faint grid as the hero, so the closing section keeps its depth */
+.contact::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  z-index: 1;
+  pointer-events: none;
+  background-image:
+    linear-gradient(rgba(255, 255, 255, .05) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255, 255, 255, .05) 1px, transparent 1px);
+  background-size: 76px 76px;
+  -webkit-mask-image: radial-gradient(120% 90% at 18% 0%, #000 6%, transparent 74%);
+  mask-image: radial-gradient(120% 90% at 18% 0%, #000 6%, transparent 74%);
+}
+
 .contact .wrap {
   position: relative;
   z-index: 2;
   padding-top: clamp(64px, 8vw, 100px);
   padding-bottom: clamp(64px, 8vw, 100px);
-}
-
-.contact-media {
-  position: absolute;
-  inset: -8% 0;
-  z-index: 0;
-  overflow: hidden;
-  pointer-events: none;
-  will-change: transform;
-}
-
-.contact-media img {
-  width: 100%;
-  height: 100%;
-  object-fit: cover;
-  object-position: 50% 44%;
-  filter: saturate(.85) brightness(.78) contrast(1.02);
-  animation: ambient 40s var(--ease-in-out) infinite alternate;
-  will-change: transform;
-}
-
-.contact-media::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  background:
-    linear-gradient(100deg, rgba(7, 26, 51, .94) 0%, rgba(8, 29, 56, .87) 36%, rgba(7, 26, 51, .52) 100%),
-    linear-gradient(180deg, rgba(7, 26, 51, .42) 0%, rgba(7, 26, 51, .1) 55%, rgba(7, 26, 51, .84) 100%);
 }
 
 .contact-grid {
@@ -2295,7 +2276,7 @@ body.is-locked .rail {
 
 .js .reveal {
   opacity: 0;
-  transform: translateY(20px);
+  transform: translate3d(0, 28px, 0) scale(.97);
   transition: opacity .95s var(--ease-out), transform .95s var(--ease-out);
   transition-delay: var(--d, 0ms);
 }
@@ -2310,8 +2291,201 @@ body.is-locked .rail {
 }
 
 @keyframes child-rise {
-  from { opacity: 0; transform: translateY(24px); }
+  from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.97); }
   to   { opacity: 1; transform: none; }
+}
+
+/* ── scroll progress bar (header under-edge) ──────────────────────────── */
+
+.scroll-progress {
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 2px;
+  overflow: hidden;
+  pointer-events: none;
+}
+
+.scroll-progress span {
+  display: block;
+  width: 100%;
+  height: 100%;
+  transform: scaleX(0);
+  transform-origin: 0 50%;
+  background: linear-gradient(90deg, var(--navy) 0%, var(--accent) 52%, var(--accent-light) 100%);
+  box-shadow: 0 0 14px rgba(143, 195, 234, .9);
+  will-change: transform;
+}
+
+/* ── mobile swipe carousels ───────────────────────────────────────────────
+   실무 칼럼 · 동향 이슈 · 수행 사례 cards turn into a snap-scrolling row on
+   phones, with the next card peeking in and dots that follow the position.
+   Desktop keeps the 2- and 3-column grids. */
+
+.swipe-dots {
+  display: none;
+  justify-content: center;
+  align-items: center;
+  gap: 2px;
+  margin-top: 14px;
+}
+
+.swipe-dot {
+  width: 24px;
+  height: 24px;
+  padding: 0;
+  border: 0;
+  background: none;
+  display: grid;
+  place-items: center;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.swipe-dot::before {
+  content: "";
+  width: 6px;
+  height: 6px;
+  border-radius: 999px;
+  background: #C6D1DD;
+  transition: width .35s var(--ease-out), background-color .35s var(--ease-out);
+}
+
+.swipe-dot[aria-current="true"]::before {
+  width: 18px;
+  background: var(--accent);
+}
+
+.swipe-dot:focus-visible { outline: none; }
+.swipe-dot:focus-visible::before {
+  box-shadow: 0 0 0 3px rgba(27, 108, 168, .22);
+}
+
+@media (max-width: 768px) {
+  .swipe-dots { display: flex; }
+
+  .brief-grid,
+  .case-grid {
+    display: flex;
+    grid-template-columns: none;
+    gap: 12px;
+    overflow-x: auto;
+    overflow-y: auto;
+    scroll-snap-type: x mandatory;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    overscroll-behavior-y: auto;
+    scrollbar-width: none;
+    padding-bottom: 34px;
+    margin-bottom: -34px;
+    touch-action: pan-x pan-y;
+  }
+
+  .brief-grid::-webkit-scrollbar,
+  .case-grid::-webkit-scrollbar { display: none; }
+
+  .brief-grid > *,
+  .case-grid > * {
+    flex: 0 0 calc(100% - 52px);
+    scroll-snap-align: start;
+    scroll-snap-stop: always;
+  }
+
+  .brief-card { min-height: 218px; padding: 24px 22px; }
+  .case-grid > .case-item { padding: 24px 22px 26px; }
+
+  /* the cards enter with the staggered motion, so give it room inside the
+     scroller instead of letting the box clip the rise */
+  .js .brief-grid[data-stagger].in > *,
+  .js .case-grid[data-stagger].in > * {
+    animation-name: child-rise-m;
+    animation-duration: .8s;
+    animation-delay: calc(90ms + var(--i, 0) * 90ms);
+  }
+
+  /* entry motion reads more clearly on a phone: same 28px travel, a touch
+     quicker so it settles while the section is still on screen */
+  .js .reveal {
+    transform: translate3d(0, 28px, 0) scale(.97);
+    transition-duration: .78s;
+  }
+}
+
+@keyframes child-rise-m {
+  from { opacity: 0; transform: translate3d(0, 28px, 0) scale(.97); }
+  to   { opacity: 1; transform: none; }
+}
+
+/* ── touch feedback on the service rows ─────────────────────────────────
+   rows open the detail sheet on narrow screens, so the press needs an answer:
+   a ripple from the finger plus a slight press-in of the card. */
+
+.svc-ripple {
+  position: absolute;
+  border-radius: 50%;
+  pointer-events: none;
+  background: radial-gradient(circle, rgba(27, 108, 168, .26) 0%, rgba(27, 108, 168, .12) 52%, rgba(27, 108, 168, 0) 74%);
+  transform: translate(-50%, -50%) scale(.18);
+  animation: svc-ripple .62s var(--ease-out) forwards;
+}
+
+@keyframes svc-ripple {
+  to { transform: translate(-50%, -50%) scale(1); opacity: 0; }
+}
+
+@media (max-width: 1020px) {
+  .svc-item {
+    overflow: hidden;
+    -webkit-tap-highlight-color: transparent;
+    transition: border-color .4s var(--ease-out), background-color .4s var(--ease-out),
+                box-shadow .4s var(--ease-out), transform .18s var(--ease-out);
+  }
+
+  .svc-item:active { transform: scale(.985); }
+  .svc-item:active .svc-arrow { transform: translateX(2px); }
+
+  .brief-card,
+  .case-item { -webkit-tap-highlight-color: transparent; }
+
+  .brief-card:active,
+  .case-item:active {
+    transform: scale(.985);
+    transition-duration: .18s, .18s, .18s;
+  }
+}
+
+/* ── detail sheet rising from the bottom on phones ─────────────────────── */
+
+@keyframes sheet-rise {
+  from { opacity: 0; transform: translate3d(0, 34%, 0); }
+  to   { opacity: 1; transform: none; }
+}
+
+@keyframes sheet-sink {
+  from { opacity: 1; transform: none; }
+  to   { opacity: 0; transform: translate3d(0, 20%, 0); }
+}
+
+@media (max-width: 620px) {
+  .modal {
+    padding: 0;
+    align-items: flex-end;
+  }
+
+  .modal-panel {
+    width: 100%;
+    max-height: 90vh;
+    max-height: 90dvh;
+    padding: 30px 20px calc(26px + env(safe-area-inset-bottom, 0px));
+    border-radius: 22px 22px 0 0;
+    animation: sheet-rise .52s var(--ease-out) both;
+    box-shadow: 0 -34px 90px -34px rgba(5, 15, 30, .8);
+  }
+
+  .modal.is-closing .modal-panel { animation: sheet-sink .28s var(--ease-in-out) both; }
+
+  .modal-close { top: 12px; right: 12px; }
+  .modal-panel h2 { padding-right: 40px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
