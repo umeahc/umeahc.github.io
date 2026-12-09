@@ -670,33 +670,19 @@ button {
   padding-top: 5px;
 }
 
+/* count cell: the '+' carries the accent */
+.stat dd.count i {
+  font-style: normal;
+  color: var(--accent-light);
+  margin-left: 1px;
+}
+
 .stat span {
   display: block;
   margin-top: 6px;
   font-size: 10.5px;
   line-height: 1.5;
   color: rgba(255, 255, 255, .45);
-}
-
-.panel-foot {
-  margin-top: 18px;
-  padding-top: 16px;
-  border-top: 1px solid rgba(255, 255, 255, .1);
-  display: grid;
-  gap: 7px;
-  font-size: 11.5px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, .55);
-}
-
-.panel-foot p { display: flex; align-items: center; gap: 8px; }
-
-.panel-foot .dot {
-  width: 5px;
-  height: 5px;
-  border-radius: 50%;
-  background: var(--accent);
-  flex: none;
 }
 
 /* hero facts strip */
