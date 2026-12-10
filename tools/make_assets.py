@@ -112,10 +112,10 @@ def og_card():
     gd.ellipse((620, 380, 1500, 1050), fill=(56, 108, 176, 40))
     base.alpha_composite(glow)
 
-    # text and tile go on their own layer: the ink is measured before it is
-    # laid on the gradient, so every edge below is a measured value
+    # One clean canvas. Every element is laid on once: nothing is drawn on this
+    # layer twice and nothing is erased, so no shape can cut through another.
     layer = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    d = ImageDraw.Draw(layer, "RGBA")
+    d = ImageDraw.Draw(layer)
 
     LEFT, RIGHT = 96, W - 96
     TILE, GAP, STROKE = 184, 56, 2
@@ -145,25 +145,31 @@ def og_card():
     layer.alpha_composite(plate(TILE, 132, 0.22), (LEFT, tile_y))
     draw_ink(d, name_left, name_top, name, title, (255, 255, 255, 255), stroke=STROKE, box=nb)
 
-    # English words justified across the wordmark's ink width (equal gaps).
-    # The gaps are corrected once against the measured ink, so the last word
-    # ends exactly on the wordmark's right edge however the hinting falls.
-    en_ink_top = en_top - min(b[1] for b in wb)
+    # ── English line: built once on its own scratch layer, then laid on ──
+    # The three words are justified across the wordmark's ink width. The
+    # scratch is thrown away and rebuilt if the measured ink needs a nudge,
+    # so the card canvas itself is only ever touched once per element.
+    EN_FILL = (158, 194, 230, 255)
+    PAD = 40
 
-    def draw_en(gap):
-        d.rectangle((LEFT, en_top - 6, RIGHT, en_top + en_h + 6), fill=(0, 0, 0, 0))
-        x = name_left
+    def build_en(gap):
+        total = sum(b[2] - b[0] for b in wb) + gap * (len(words) - 1)
+        scratch = Image.new("RGBA", (int(total) + PAD * 2 + 40, int(en_h) + PAD * 2), (0, 0, 0, 0))
+        sd = ImageDraw.Draw(scratch)
+        x = float(PAD)
         for w, b in zip(words, wb):
-            draw_ink(d, x, en_ink_top, w, en, (158, 194, 230, 255), tracking=TRACK, box=b)
+            draw_ink(sd, x, PAD, w, en, EN_FILL, tracking=TRACK, box=b)
             x += (b[2] - b[0]) + gap
+        return scratch
 
     total_w = sum(b[2] - b[0] for b in wb)
     gap = (name_w - total_w) / (len(words) - 1)
-    draw_en(gap)
-    _, en_right = ink_extent(layer, en_top, en_top + en_h + 1, x0=300, x1=W)
-    name_right = ink_extent(layer, name_top, name_top + name_h + 1, x0=300, x1=W)[1]
-    gap += (name_right - en_right) / (len(words) - 1)
-    draw_en(gap)
+    scratch = build_en(gap)
+    l, r = ink_extent(scratch, 0, scratch.height, thresh=60)
+    gap += (name_w - (r - l)) / (len(words) - 1)   # one measured correction
+    scratch = build_en(gap)
+    l, r = ink_extent(scratch, 0, scratch.height, thresh=60)
+    layer.alpha_composite(scratch, (int(round(name_left - l)), int(round(en_top - PAD))))
 
     # ── every line below sits on the same left grid ─────────────────────
     rule_y = block_bottom + 68
@@ -184,7 +190,7 @@ def og_card():
     foot_top = H - 70 - (fb[3] - fb[1])
     draw_ink(d, LEFT, foot_top, foot_text, foot, (150, 178, 210, 255), box=fb)
 
-    # ── proof: measured ink edges ───────────────────────────────────────
+    # ── proof: measured ink edges + tile integrity ──────────────────────
     bands = [
         ("tile",  tile_y + 12, tile_y + TILE - 12, 0, 300),
         ("name",  name_top, name_top + name_h, 300, W),
@@ -194,9 +200,26 @@ def og_card():
         ("foot",  foot_top, foot_top + (fb[3] - fb[1]), 0, W),
     ]
     for label, y0, y1, x0, x1 in bands:
-        l, r = ink_extent(layer, y0, y1 + 1, x0=x0, x1=x1)
-        print(f"  {label:5s} y {y0:>5.0f}..{y1:>5.0f}  ink x {l}..{r}")
-    print(f"  gaps {gap:.2f}px · tile {tile_y}..{tile_y + TILE} · rule y {rule_y}")
+        l2, r2 = ink_extent(layer, y0, y1 + 1, x0=x0, x1=x1)
+        print(f"  {label:5s} y {y0:>5.0f}..{y1:>5.0f}  ink x {l2}..{r2}")
+
+    # the tile must be a solid white square: every pixel inside its straight
+    # edges has to be opaque white, otherwise something has cut into it
+    px = layer.load()
+    holes = []
+    strips = [
+        (LEFT + 44, tile_y + 6, LEFT + TILE - 44, tile_y + 26),          # top
+        (LEFT + 44, tile_y + TILE - 26, LEFT + TILE - 44, tile_y + TILE - 6),  # bottom
+        (LEFT + 6, tile_y + 44, LEFT + 26, tile_y + TILE - 44),          # left
+        (LEFT + TILE - 26, tile_y + 44, LEFT + TILE - 6, tile_y + TILE - 44),  # right
+    ]
+    for x0, y0, x1, y1 in strips:
+        for y in range(int(y0), int(y1)):
+            for x in range(int(x0), int(x1)):
+                if px[x, y] != (255, 255, 255, 255):
+                    holes.append((x, y))
+    print(f"  tile white check: {len(holes)} unexpected pixels · "
+          f"gaps {gap:.2f}px · tile {tile_y}..{tile_y + TILE} · rule y {rule_y}")
 
     base.alpha_composite(layer)
     return base.convert("RGB")
