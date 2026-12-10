@@ -119,46 +119,19 @@
 
   renderSections();
 
-  /* ── services — split view on wide screens, modal on narrow ───────── */
-  var svcWide = window.matchMedia("(min-width: 1021px)");
-  var svcRailEl = document.querySelector(".svc-rail");
-  var svcItems = Array.prototype.slice.call(document.querySelectorAll(".svc-item"));
+  /* ── services — five tabs on top, one detail card below ───────────── */
+  var svcTabs = Array.prototype.slice.call(document.querySelectorAll(".svc-tab"));
   var svcPanel = document.getElementById("svc-panel");
   var svcPanelInner = document.getElementById("svc-panel-inner");
   var svcKicker = document.getElementById("svc-panel-kicker");
   var svcTitle = document.getElementById("svc-panel-title");
   var svcSub = document.getElementById("svc-panel-sub");
   var svcBody = document.getElementById("svc-panel-body");
-  var svcIndex = 0;
-
-  function setSvcRoles() {
-    var wide = svcWide.matches;
-    if (svcRailEl) {
-      if (wide) {
-        svcRailEl.setAttribute("role", "tablist");
-        svcRailEl.setAttribute("aria-orientation", "vertical");
-      } else {
-        svcRailEl.removeAttribute("role");
-        svcRailEl.removeAttribute("aria-orientation");
-      }
-    }
-    svcItems.forEach(function (b, i) {
-      if (wide) {
-        b.setAttribute("role", "tab");
-        b.setAttribute("aria-controls", "svc-panel");
-        b.setAttribute("aria-selected", i === svcIndex ? "true" : "false");
-        b.tabIndex = i === svcIndex ? 0 : -1;
-      } else {
-        b.removeAttribute("role");
-        b.removeAttribute("aria-controls");
-        b.removeAttribute("aria-selected");
-        b.tabIndex = 0;
-      }
-    });
-  }
+  var svcIndex = -1;
+  var narrowTabs = window.matchMedia("(max-width: 768px)");
 
   function renderService(i, animate) {
-    var btn = svcItems[i];
+    var btn = svcTabs[i];
     if (!btn) return;
     var tpl = document.getElementById(btn.getAttribute("data-src"));
     if (!tpl) return;
@@ -171,87 +144,43 @@
     svcBody.appendChild(tpl.content.cloneNode(true));
     svcPanel.setAttribute("aria-labelledby", btn.id);
 
-    svcItems.forEach(function (b, j) {
+    svcTabs.forEach(function (b, j) {
       b.setAttribute("aria-selected", j === i ? "true" : "false");
       b.tabIndex = j === i ? 0 : -1;
     });
 
     if (animate && !reduced()) {
       svcPanelInner.classList.remove("swap");
-      void svcPanelInner.offsetWidth;
+      void svcPanelInner.offsetWidth;      // restart the transition
       svcPanelInner.classList.add("swap");
     }
-    svcPanel.scrollTop = 0;
-  }
 
-  function ensurePanelVisible() {
-    if (!svcWide.matches) return;
-    var r = svcPanel.getBoundingClientRect();
-    var top = (head.offsetHeight || 68) + 18;
-    if (r.top < top) {
-      var y = r.top + (window.pageYOffset || doc.scrollTop) - top;
-      scrollToY(Math.max(0, y));
+    /* the tab bar scrolls sideways on phones — keep the chosen tab in view */
+    if (narrowTabs.matches && btn.scrollIntoView) {
+      btn.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   }
 
-  function syncSvcMode() {
-    setSvcRoles();
-    if (svcWide.matches && svcBody && !svcBody.childElementCount) renderService(0, false);
-  }
-
-  svcItems.forEach(function (btn, i) {
+  svcTabs.forEach(function (btn, i) {
     btn.addEventListener("click", function () {
-      if (!svcWide.matches) return;          // narrow: data-modal opens the sheet
+      if (i === svcIndex) return;
       renderService(i, true);
-      ensurePanelVisible();
     });
 
     btn.addEventListener("keydown", function (e) {
-      if (!svcWide.matches) return;
-      var step = e.key === "ArrowDown" ? 1 : e.key === "ArrowUp" ? -1 : 0;
-      if (!step) return;
+      var next = i;
+      if (e.key === "ArrowRight") next = (i + 1) % svcTabs.length;
+      else if (e.key === "ArrowLeft") next = (i - 1 + svcTabs.length) % svcTabs.length;
+      else if (e.key === "Home") next = 0;
+      else if (e.key === "End") next = svcTabs.length - 1;
+      else return;
       e.preventDefault();
-      var next = (i + step + svcItems.length) % svcItems.length;
-      svcItems[next].focus();
       renderService(next, true);
-      ensurePanelVisible();
+      svcTabs[next].focus();
     });
   });
 
-  syncSvcMode();
-  if (svcWide.addEventListener) svcWide.addEventListener("change", syncSvcMode);
-  else if (svcWide.addListener) svcWide.addListener(syncSvcMode);
-
-  /* touch feedback on the service rows — narrow screens open the sheet */
-  svcItems.forEach(function (btn) {
-    btn.addEventListener("pointerdown", function (e) {
-      if (e.pointerType === "mouse" || reduced() || svcWide.matches) return;
-
-      var r = btn.getBoundingClientRect();
-      var size = Math.max(r.width, r.height) * 1.15;
-      var x = e.clientX - r.left;
-      var y = e.clientY - r.top;
-      if (!x && !y) { x = r.width / 2; y = r.height / 2; }
-
-      var ripple = document.createElement("span");
-      ripple.className = "svc-ripple";
-      ripple.setAttribute("aria-hidden", "true");
-      ripple.style.width = size + "px";
-      ripple.style.height = size + "px";
-      ripple.style.left = x + "px";
-      ripple.style.top = y + "px";
-      btn.appendChild(ripple);
-
-      var gone = false;
-      function clear() {
-        if (gone) return;
-        gone = true;
-        if (ripple.parentNode) ripple.parentNode.removeChild(ripple);
-      }
-      ripple.addEventListener("animationend", clear);
-      window.setTimeout(clear, 900);
-    });
-  });
+  if (svcTabs.length) renderService(0, false);
 
   /* ── mobile swipe carousels ─────────────────────────────────────────
      the briefing cards and the case cards scroll sideways with snapping on
@@ -325,7 +254,6 @@
 
   buildSwipe("column-grid", "실무 칼럼");
   buildSwipe("issue-grid", "동향 이슈");
-  buildSwipe("case-grid", "수행 사례");
 
   var swipeMQ = window.matchMedia("(max-width: 768px)");
   function refreshSwipes() {
@@ -339,6 +267,163 @@
     window.clearTimeout(swipeTimer);
     swipeTimer = window.setTimeout(refreshSwipes, 150);
   });
+
+  /* ── cases — field filter over a horizontal snap carousel ───────────
+     two cards per view on wide screens, one per view on phones; the arrows,
+     the page counter and the dots all follow the snapped position. */
+
+  var caseTrack = document.getElementById("case-track");
+  var casePrev = document.getElementById("case-prev");
+  var caseNext = document.getElementById("case-next");
+  var caseCount = document.getElementById("case-count");
+  var caseDots = document.getElementById("case-dots");
+  var caseFilters = Array.prototype.slice.call(document.querySelectorAll(".case-filter"));
+  var caseCat = "all";
+
+  function caseCards() {
+    if (!caseTrack) return [];
+    return Array.prototype.slice.call(caseTrack.children).filter(function (el) {
+      return el.classList && el.classList.contains("case-item");
+    });
+  }
+
+  function caseVisible() {
+    return caseCards().filter(function (el) { return !el.hasAttribute("hidden"); });
+  }
+
+  function caseGap() {
+    var s = window.getComputedStyle(caseTrack);
+    return parseFloat(s.columnGap || s.gap || "0") || 0;
+  }
+
+  function caseStep() {
+    var first = caseVisible()[0];
+    return first ? first.getBoundingClientRect().width + caseGap() : 0;
+  }
+
+  function casePerView() {
+    var step = caseStep();
+    if (!step || !caseTrack.clientWidth) return 1;
+    return Math.max(1, Math.round((caseTrack.clientWidth + caseGap()) / step));
+  }
+
+  function casePages() {
+    return Math.max(1, Math.ceil(caseVisible().length / casePerView()));
+  }
+
+  function caseMaxScroll() {
+    return Math.max(0, caseTrack.scrollWidth - caseTrack.clientWidth);
+  }
+
+  function casePage() {
+    var pageStep = caseStep() * casePerView();
+    if (!pageStep) return 0;
+    var cur = Math.round(caseTrack.scrollLeft / pageStep);
+    return Math.max(0, Math.min(casePages() - 1, cur));
+  }
+
+  function syncCase() {
+    if (!caseTrack) return;
+    var pages = casePages();
+    var cur = casePage();
+    if (caseCount) caseCount.textContent = (cur + 1) + " / " + pages;
+    if (caseDots) {
+      Array.prototype.forEach.call(caseDots.children, function (d, j) {
+        if (j === cur) d.setAttribute("aria-current", "true");
+        else d.removeAttribute("aria-current");
+      });
+    }
+    if (casePrev) casePrev.disabled = cur <= 0;
+    if (caseNext) caseNext.disabled = cur >= pages - 1;
+  }
+
+  function goToPage(p, smooth) {
+    if (!caseTrack) return;
+    var target = Math.max(0, Math.min(casePages() - 1, p));
+    var left = Math.min(target * caseStep() * casePerView(), caseMaxScroll());
+    if (smooth && !reduced() && caseTrack.scrollTo) {
+      caseTrack.scrollTo({ left: left, behavior: "smooth" });
+    } else {
+      caseTrack.scrollLeft = left;
+      syncCase();
+    }
+  }
+
+  function buildCaseDots() {
+    if (!caseDots) return;
+    var pages = casePages();
+    caseDots.innerHTML = "";
+    for (var i = 0; i < pages; i++) {
+      (function (idx) {
+        var b = document.createElement("button");
+        b.type = "button";
+        b.className = "case-dot";
+        b.setAttribute("aria-label", (idx + 1) + "번째 페이지 보기");
+        b.addEventListener("click", function () { goToPage(idx, true); });
+        caseDots.appendChild(b);
+      })(i);
+    }
+    caseDots.style.display = pages > 1 ? "" : "none";
+  }
+
+  function applyCaseFilter(cat) {
+    if (!caseTrack) return;
+    caseCat = cat || "all";
+    caseCards().forEach(function (el) {
+      var on = caseCat === "all" || el.getAttribute("data-cat") === caseCat;
+      if (on) el.removeAttribute("hidden");
+      else el.setAttribute("hidden", "");
+    });
+    caseFilters.forEach(function (b) {
+      var on = b.getAttribute("data-cat") === caseCat;
+      b.setAttribute("aria-pressed", on ? "true" : "false");
+    });
+    caseTrack.scrollLeft = 0;          // every filter starts again at card 1
+    buildCaseDots();
+    syncCase();
+  }
+
+  if (caseTrack) {
+    var allCards = caseCards();
+    caseFilters.forEach(function (b) {
+      var cat = b.getAttribute("data-cat");
+      var n = cat === "all" ? allCards.length : allCards.filter(function (el) {
+        return el.getAttribute("data-cat") === cat;
+      }).length;
+      var out = b.querySelector("[data-cat-count]");
+      if (out) out.textContent = String(n);
+      if (!n && cat !== "all") b.hidden = true;
+
+      b.addEventListener("click", function () { applyCaseFilter(cat); });
+    });
+
+    applyCaseFilter("all");
+
+    if (casePrev) casePrev.addEventListener("click", function () { goToPage(casePage() - 1, true); });
+    if (caseNext) caseNext.addEventListener("click", function () { goToPage(casePage() + 1, true); });
+
+    var caseQueued = false;
+    caseTrack.addEventListener("scroll", function () {
+      if (caseQueued) return;
+      caseQueued = true;
+      window.requestAnimationFrame(function () { caseQueued = false; syncCase(); });
+    }, { passive: true });
+
+    caseTrack.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); goToPage(casePage() + 1, true); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); goToPage(casePage() - 1, true); }
+    });
+
+    var caseTimer = null;
+    window.addEventListener("resize", function () {
+      window.clearTimeout(caseTimer);
+      caseTimer = window.setTimeout(function () {
+        caseTrack.scrollLeft = 0;
+        buildCaseDots();
+        syncCase();
+      }, 160);
+    });
+  }
 
   /* ── scroll reveal ────────────────────────────────────────────────── */
   var revealEls = document.querySelectorAll(".reveal");
@@ -665,7 +750,6 @@
   /* cards exist now that the sections are rendered */
   document.querySelectorAll("[data-modal]").forEach(function (trigger) {
     trigger.addEventListener("click", function () {
-      if (trigger.classList.contains("svc-item") && svcWide.matches) return;
       openModal(trigger);
     });
   });
@@ -741,7 +825,7 @@
   /* pointer-tracked tilt, fine pointers only */
   var finePointer = window.matchMedia("(hover: hover) and (pointer: fine)");
   if (finePointer.matches && !reduced()) {
-    document.querySelectorAll(".case-grid .case-item, .brief-card").forEach(function (el) {
+    document.querySelectorAll(".brief-card").forEach(function (el) {
       el.addEventListener("pointermove", function (e) {
         if (e.pointerType === "touch") return;
         var r = el.getBoundingClientRect();
