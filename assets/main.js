@@ -155,8 +155,10 @@
       svcPanelInner.classList.add("swap");
     }
 
-    /* the tab bar scrolls sideways on phones — keep the chosen tab in view */
-    if (narrowTabs.matches && btn.scrollIntoView) {
+    /* the tab bar scrolls sideways on phones — keep the chosen tab in view.
+       Only on a real tab change: on the first render the bar is far below the
+       fold and "nearest" dragged the whole page down to it as the site opened. */
+    if (animate && narrowTabs.matches && btn.scrollIntoView) {
       btn.scrollIntoView({ block: "nearest", inline: "nearest" });
     }
   }
