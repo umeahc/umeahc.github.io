@@ -199,59 +199,74 @@ button {
 .site-head.solid .head-in { height: 68px; }
 
 .brand {
+  --brand-size: clamp(19px, 1.5vw, 22px);
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 12px;
   color: #fff;
   transition: color .4s var(--ease-out);
 }
 
 .site-head.solid .brand { color: var(--ink); }
 
+/* original four-blue colour vector mark on a crisp white tile */
 .brand-mark {
-  width: 46px;
-  height: 46px;
-  border-radius: 13px;
+  flex: none;
+  width: calc(var(--brand-size) * 1.62 + 3px);
+  height: calc(var(--brand-size) * 1.62 + 3px);
+  border-radius: 10px;
+  background: #FFFFFF;
+  padding: 4px;
   display: grid;
   place-items: center;
-  background: #FFFFFF;
-  box-shadow: 0 8px 20px -12px rgba(0, 0, 0, .6), inset 0 0 0 1px rgba(10, 35, 66, .06);
-  transition: transform .5s var(--ease-out);
+  box-shadow: 0 4px 14px -6px rgba(7, 26, 51, .45), inset 0 0 0 1px rgba(10, 35, 66, .08);
+  transition: transform .55s var(--ease-out);
 }
 
 .brand-mark img {
-  width: 33px;
-  height: 33px;
+  width: 100%;
+  height: auto;
   display: block;
 }
 
-.brand:hover .brand-mark { transform: rotate(-4deg) scale(1.04); }
+.brand:hover .brand-mark { transform: rotate(-9deg); }
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  align-items: stretch;
+}
 
 .brand-text strong {
   display: block;
   font-family: var(--display);
-  font-size: clamp(19px, 1.5vw, 22px);
+  font-size: var(--brand-size);
   font-weight: 700;
   letter-spacing: -0.026em;
   line-height: 1.16;
   color: inherit;
 }
 
-.brand-text span {
-  display: block;
+/* the English line is pushed to the exact width of the Korean name: the three
+   words sit at the two ends instead of relying on a tracking estimate */
+.brand-en {
+  display: flex;
+  justify-content: space-between;
+  gap: .5em;
   font-family: var(--latin);
-  font-size: clamp(7.6px, 0.62vw, 9px);
+  font-size: calc(var(--brand-size) * 0.335);
   font-weight: 600;
-  letter-spacing: .24em;
-  word-spacing: .3em;
+  letter-spacing: .02em;
   line-height: 1.4;
-  margin-top: 4px;
+  margin-top: 3px;
   white-space: nowrap;
   color: var(--accent-light);
   opacity: .92;
 }
 
-.site-head.solid .brand-text span { color: var(--accent-deep); opacity: 1; }
+.brand-en i { font-style: normal; }
+
+.site-head.solid .brand-en { color: var(--accent-deep); opacity: 1; }
 
 .nav {
   display: flex;
@@ -295,12 +310,13 @@ button {
 
 .nav .nav-cta {
   flex: none;
-  padding: 10px 20px;
+  padding: 7px 14px;
   border-radius: 999px;
   font-family: var(--display);
-  font-size: 13px;
+  font-size: 12.5px;
   font-weight: 600;
   letter-spacing: -0.005em;
+  line-height: 1.45;
   white-space: nowrap;
   color: var(--navy);
   background: #FFFFFF;
@@ -350,47 +366,35 @@ button {
 
   /* inquiry pill sits right after 연구원 and takes the menu's own type size */
   .nav .nav-cta {
-    padding: 5px 11px;
-    font-size: 12.5px;
+    padding: 4px 10px;
+    font-size: 12px;
     line-height: 1.4;
     box-shadow: 0 8px 18px -14px rgba(0, 0, 0, .55);
   }
 
-  .brand { gap: 11px; }
-  .brand-mark { width: 48px; height: 48px; border-radius: 13px; }
-  .brand-mark img { width: 35px; height: 35px; }
-  .brand-text strong { font-size: 21.5px; letter-spacing: -0.03em; }
-  .brand-text span { font-size: 7.6px; letter-spacing: .15em; word-spacing: .4em; margin-top: 4px; }
+  .brand { gap: 10px; --brand-size: 21.5px; }
 }
 
 @media (min-width: 520px) and (max-width: 820px) {
   /* wider phones/tablets: keep the links grouped left, pill on the far right */
   .nav { justify-content: flex-start; }
-  .nav .nav-cta { margin-left: auto; padding: 7px 16px; font-size: 13px; }
+  .nav .nav-cta { margin-left: auto; padding: 5px 12px; font-size: 12.5px; }
 }
 
 @media (max-width: 430px) {
   .nav { gap: 10px; }
   .nav a { font-size: 12px; }
-  .nav .nav-cta { padding: 5px 10px; font-size: 12px; }
+  .nav .nav-cta { padding: 3px 9px; font-size: 11.5px; }
 
-  .brand { gap: 10px; }
-  .brand-mark { width: 46px; height: 46px; border-radius: 12px; }
-  .brand-mark img { width: 33px; height: 33px; }
-  .brand-text strong { font-size: 21px; }
-  .brand-text span { font-size: 7.2px; letter-spacing: .12em; word-spacing: .46em; margin-top: 4px; }
+  .brand { gap: 9px; --brand-size: 21px; }
 }
 
 @media (max-width: 360px) {
   .nav { gap: 8px; }
   .nav a { font-size: 11.5px; }
-  .nav .nav-cta { padding: 5px 9px; font-size: 11.5px; }
+  .nav .nav-cta { padding: 3px 8px; font-size: 11px; }
 
-  .brand { gap: 9px; }
-  .brand-mark { width: 42px; height: 42px; border-radius: 11px; }
-  .brand-mark img { width: 30px; height: 30px; }
-  .brand-text strong { font-size: 19.5px; }
-  .brand-text span { font-size: 6.7px; letter-spacing: .09em; word-spacing: .5em; margin-top: 3px; }
+  .brand { gap: 8px; --brand-size: 19.5px; }
 }
 
 /* ── hero ─────────────────────────────────────────────────────────────── */
@@ -1382,10 +1386,11 @@ button {
 
 .case-top {
   display: flex;
+  flex-wrap: wrap;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
-  margin-bottom: 22px;
+  gap: 8px 10px;
+  margin-bottom: 18px;
 }
 
 .case-num {
@@ -1423,8 +1428,26 @@ button {
   color: var(--muted);
 }
 
+/* masked client name, region, and period shown cleanly below the chip */
+.case-client {
+  display: block;
+  flex: 1 0 100%;
+  margin: 2px 0 0;
+  text-align: right;
+  font-size: 11.5px;
+  font-weight: 600;
+  letter-spacing: -0.01em;
+  color: var(--accent-deep);
+  white-space: nowrap;
+}
+
+/* a lone last card in a three-column row sits in the middle instead of
+   hanging at the left edge */
+.case-grid > :last-child:nth-child(3n + 1) { grid-column: 2 / 3; }
+
 @media (max-width: 860px) {
   .case-grid { grid-template-columns: 1fr; }
+  .case-grid > :last-child:nth-child(3n + 1) { grid-column: auto; }
 }
 
 /* ── profile ──────────────────────────────────────────────────────────── */
@@ -1464,10 +1487,11 @@ button {
   display: grid;
   place-items: center;
   background: #FFFFFF;
-  box-shadow: inset 0 0 0 1px rgba(10, 35, 66, .06);
+  padding: 5px;
+  box-shadow: 0 4px 14px -4px rgba(0, 0, 0, .35);
 }
 
-.monogram span img { width: 32px; height: auto; display: block; }
+.monogram span img { width: 34px; height: auto; display: block; }
 
 .monogram small {
   font-family: var(--latin);
@@ -1929,15 +1953,16 @@ button {
 }
 
 .foot-mark {
-  width: 26px;
-  height: 26px;
-  border-radius: 7px;
+  width: 30px;
+  height: 30px;
+  border-radius: 8px;
+  background: #FFFFFF;
+  padding: 3px;
   display: grid;
   place-items: center;
-  background: #FFFFFF;
 }
 
-.foot-mark img { width: 20px; height: 20px; display: block; }
+.foot-mark img { width: 100%; height: auto; display: block; }
 
 /* ── modal ────────────────────────────────────────────────────────────── */
 
