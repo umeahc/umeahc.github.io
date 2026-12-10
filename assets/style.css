@@ -837,45 +837,52 @@ button {
   .sec-head .desc { justify-self: start; padding-bottom: 0; }
 }
 
-/* ── services — five tabs on top, one detail card below ────────────────── */
+/* ── services — five tabs on a sky-blue track, one detail card below ─────
+   the bar is a pill trough (sky-blue gradient + inner top light) and each tab
+   is a raised button: soft shadow underneath, 1px lift on hover, deeper lift
+   with a navy gradient when selected. */
 
 .svc-tabs {
   display: flex;
-  align-items: stretch;
-  gap: 8px;
-  margin: 0 -4px;
-  padding: 4px;
-  overflow-x: auto;
-  overflow-y: hidden;
-  scroll-snap-type: x proximity;
-  -webkit-overflow-scrolling: touch;
-  overscroll-behavior-x: contain;
-  scrollbar-width: none;
-}
-
-.svc-tabs::-webkit-scrollbar { display: none; }
-
-.svc-tab {
-  flex: 0 0 auto;
-  display: inline-flex;
   align-items: center;
   gap: 10px;
-  padding: 14px 22px 13px;
-  border: 1px solid var(--line);
+  margin: 4px 0 0;
+  padding: 9px;
+  overflow: visible;
+  border: 1px solid #DCE9F6;
   border-radius: 999px;
-  background: var(--white);
-  color: var(--body);
+  background: linear-gradient(180deg, #F4F9FE 0%, #EAF2FA 100%);
+  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 30px -26px rgba(10, 35, 66, .55);
+}
+
+.svc-tab {
+  flex: 1 1 0;
+  min-width: 0;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  padding: 15px 20px 14px;
+  border: 1px solid #BDD4EC;
+  border-radius: 999px;
+  background: #EDF4FC;
+  color: #12325C;
   font-family: var(--display);
   font-size: 15px;
   font-weight: 700;
   letter-spacing: -0.02em;
   line-height: 1.2;
   white-space: nowrap;
-  scroll-snap-align: start;
   -webkit-tap-highlight-color: transparent;
+  box-shadow: 0 2px 0 #C6DAEF, 0 12px 20px -16px rgba(10, 35, 66, .55);
   transition: color .3s var(--ease-out), background-color .35s var(--ease-out),
               border-color .35s var(--ease-out), box-shadow .35s var(--ease-out),
               transform .35s var(--ease-out);
+}
+
+.svc-tab-label {
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
 .svc-tab-num {
@@ -883,22 +890,25 @@ button {
   font-size: 10.5px;
   font-weight: 600;
   letter-spacing: .16em;
-  color: var(--accent-deep);
+  color: #3E7DB5;
   transition: color .3s var(--ease-out);
 }
 
 .svc-tab:hover,
 .svc-tab:focus-visible {
-  border-color: #C7D6E6;
-  background: #FBFDFF;
-  transform: translateY(-1px);
+  background: #F8FBFF;
+  border-color: #A8C6E6;
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 #B7D0E9, 0 18px 26px -18px rgba(10, 35, 66, .6);
 }
 
 .svc-tab[aria-selected="true"] {
   border-color: var(--navy);
-  background: var(--navy);
-  color: #fff;
-  box-shadow: 0 20px 38px -26px rgba(10, 35, 66, .85);
+  background: linear-gradient(160deg, #0D2E57 0%, #0A2342 100%);
+  color: #FFFFFF;
+  transform: translateY(-2px);
+  box-shadow: 0 3px 0 #071A33, 0 24px 36px -20px rgba(10, 35, 66, .85),
+              inset 0 1px 0 rgba(255, 255, 255, .16);
 }
 
 .svc-tab[aria-selected="true"] .svc-tab-num { color: var(--accent-light); }
@@ -970,13 +980,39 @@ button {
   max-width: 46em;
 }
 
-@media (max-width: 720px) {
+/* a narrower desktop/laptop still holds five equal tabs — ease the type first */
+@media (max-width: 1020px) {
+  .svc-tab { padding: 14px 16px 13px; font-size: 14px; }
+}
+
+/* tablets and phones: the track itself scrolls sideways, so the trough keeps
+   its padding on both ends, the buttons keep their full width and nothing is
+   clipped or pushed past the page edge */
+@media (max-width: 880px) {
+  .svc-tabs {
+    gap: 8px;
+    padding: 8px;
+    overflow-x: auto;
+    overflow-y: hidden;
+    scroll-snap-type: x proximity;
+    scroll-padding-inline: 8px;
+    -webkit-overflow-scrolling: touch;
+    overscroll-behavior-x: contain;
+    scrollbar-width: none;
+    border-radius: 20px;
+  }
+  .svc-tabs::-webkit-scrollbar { display: none; }
   .svc-tab {
+    flex: 1 0 auto;
     gap: 8px;
     padding: 12px 17px 11px;
     font-size: 13.5px;
+    scroll-snap-align: start;
   }
   .svc-tab-num { font-size: 9.5px; letter-spacing: .12em; }
+}
+
+@media (max-width: 720px) {
   .svc-panel { border-radius: 16px; padding: 22px 18px 24px; }
   .svc-panel-title { font-size: 21px; }
   .svc-panel-sub { font-size: 12.5px; margin-bottom: 18px; padding-bottom: 16px; }
