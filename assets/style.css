@@ -1749,17 +1749,34 @@ button {
 .visit .map-link {
   display: inline-flex;
   align-items: center;
-  gap: 7px;
-  margin-top: 18px;
-  font-size: 12.5px;
+  gap: 8px;
+  margin-top: 20px;
+  padding: 11px 20px;
+  border-radius: 999px;
+  background: var(--navy);
+  color: #fff;
+  font-size: 14px;
   font-weight: 600;
-  color: var(--navy);
-  border-bottom: 1px solid rgba(10, 35, 66, .25);
-  padding-bottom: 3px;
-  transition: border-color .25s var(--ease-out);
+  line-height: 1.2;
+  box-shadow: 0 10px 24px -16px rgba(7, 26, 51, .8);
+  transition: background-color .25s var(--ease-out),
+              transform .25s var(--ease-out),
+              box-shadow .25s var(--ease-out);
 }
 
-.visit .map-link:hover { border-bottom-color: var(--accent); }
+.visit .map-link span {
+  font-size: 15px;
+  line-height: 1;
+  transition: transform .25s var(--ease-out);
+}
+
+.visit .map-link:hover {
+  background: var(--accent-deep);
+  transform: translateY(-1px);
+  box-shadow: 0 14px 28px -16px rgba(7, 26, 51, .85);
+}
+
+.visit .map-link:hover span { transform: translate(1px, -1px); }
 
 @media (max-width: 860px) {
   .two-col { grid-template-columns: 1fr; }
