@@ -67,7 +67,8 @@
 
   if (optedOut || automated) {
     window["ga-disable-" + ID] = true;
-    if (flag === "1" && !wasOptedOut) showToast();
+    /* 저장이 실제로 됐을 때만 "등록 완료"라고 말한다(저장이 막힌 브라우저 대비). */
+    if (flag === "1" && !wasOptedOut && isOptedOut()) showToast();
     return;
   }
 
