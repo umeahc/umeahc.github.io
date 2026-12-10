@@ -1585,8 +1585,11 @@ button {
   .case-item { flex: 0 0 100%; padding: 26px 22px 28px; border-radius: 16px; }
   .case-item h3 { font-size: 19px; margin-bottom: 10px; }
   .case-item p { font-size: 15px; line-height: 1.75; }
-  .case-nav { gap: 10px; }
-  .case-dots { gap: 0; }
+  /* phones: arrows and counter on one centred line, dots beneath them, so
+     ten page dots never wrap into a second ragged row */
+  .case-nav { flex-wrap: wrap; row-gap: 8px; gap: 10px; }
+  .case-arrows { order: 1; flex: 1 0 100%; justify-content: center; margin-left: 0; }
+  .case-dots { order: 2; flex: 1 0 100%; justify-content: center; gap: 0; }
   .case-dot { width: 20px; }
   .case-arrow { width: 40px; height: 40px; }
   .case-count { min-width: 52px; font-size: 12px; }
