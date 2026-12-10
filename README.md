@@ -4,8 +4,16 @@
 
 - 배포: https://ikbiz.co.kr/
 - 구성: `index.html` (단일 페이지), `assets/style.css`, `assets/main.js`, `assets/og.jpg`
-- 외부 라이브러리 없음. Google Fonts 및 Pretendard CDN을 사용하며, 차단 시 시스템 서체로 대체됩니다.
+- 외부 라이브러리 없음. Outfit(Google Fonts)·Pretendard·SUIT는 CDN을 쓰고, 차단 시 시스템 서체로 대체됩니다. **Gmarket Sans는 `assets/fonts/`에 서브셋으로 자체 호스팅**합니다(아래 참조).
 - 문의 폼: Static Forms 엔드포인트(`https://api.staticforms.dev/submit`, apiKey `sf_2b54f61283547a8165faa476`)로 페이지 안에서 바로 전송합니다. 문의는 `rcm79@naver.com` 으로 오고, 대시보드는 https://www.staticforms.dev/app 에서 같은 메일의 로그인 코드로 들어갑니다. 무료 한도는 30일마다 250건입니다.
+
+## 서체 — Gmarket Sans 자체 호스팅
+
+- `assets/fonts/GmarketSansMedium.woff2`(≈119 KB), `GmarketSansBold.woff2`(≈111 KB). 원본 배포본은 각각 361/365 KB로, 필요한 글자만 남긴 서브셋입니다.
+- 서브셋 범위(합집합 2,804자): KS X 1001 상용 한글 2,350자 + KS X 1001 문장부호·괄호·단위·수학 기호(A1–A4 행, 353자) + ASCII 95자 + `index.html`·`assets/main.js`·`assets/style.css`에 실제로 쓰인 모든 문자.
+- 글자를 새로 넣어 서브셋에 없는 문자(예: 희귀 한자, 새 기호)가 생기면 그 글자만 Pretendard로 대체됩니다. 확인은 `python3 tools/subset_fonts.py --check`, 갱신은 `python3 tools/subset_fonts.py`(CDN 원본을 받아 `assets/fonts/`를 다시 만들고, 문자 목록은 `tools/font-subset-chars.txt`에 남습니다).
+- 굵기는 Medium(500)·Bold(700·800)만 씁니다. Light(300)는 어떤 규칙에서도 쓰지 않아 싣지 않았습니다.
+- 라이선스: SIL Open Font License 1.1, © 2019 eBay Korea Co., Ltd. 저작권·라이선스 문구는 폰트 name 테이블(0·13·14)과 `assets/fonts/OFL.txt`에 함께 들어 있습니다. 원본: https://corp.gmarket.com/fonts/
 
 ## 글 올리기 (실무 칼럼 / 동향 이슈)
 

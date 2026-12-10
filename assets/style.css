@@ -7,7 +7,13 @@
 
 /* ── brand display faces ────────────────────────────────────────────────
    Gmarket Sans — SIL Open Font License 1.1, commercial use and web
-   embedding permitted (© eBay Korea, drawn by Sandoll).
+   embedding permitted (© eBay Korea). Original faces from
+   https://corp.gmarket.com/fonts/ ; subset and self-hosted under
+   assets/fonts/ (license text: assets/fonts/OFL.txt).
+   Subset: KS X 1001 상용 한글 2,350자 + 문장부호·기호 + 사이트 실사용 문자
+   (2,804자) — Medium 119 KB, Bold 111 KB instead of 361/365 KB.
+   Regenerate with `python3 tools/subset_fonts.py` after adding new copy.
+   The 300 (Light) face was never used by any rule, so it is not served.
    Outfit — SIL Open Font License 1.1 (Google Fonts).
    Both sit in front of Pretendard, so any glyph the display face does not
    carry falls back to the body face instead of a system font. */
@@ -15,17 +21,9 @@
 @font-face {
   font-family: "Gmarket Sans";
   font-style: normal;
-  font-weight: 300;
-  font-display: block;
-  src: url("https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansLight.woff2") format("woff2");
-}
-
-@font-face {
-  font-family: "Gmarket Sans";
-  font-style: normal;
   font-weight: 500;
   font-display: block;
-  src: url("https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansMedium.woff2") format("woff2");
+  src: url("fonts/GmarketSansMedium.woff2?v=20261210v10") format("woff2");
 }
 
 @font-face {
@@ -33,7 +31,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: block;
-  src: url("https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansBold.woff2") format("woff2");
+  src: url("fonts/GmarketSansBold.woff2?v=20261210v10") format("woff2");
 }
 
 @font-face {
@@ -41,7 +39,7 @@
   font-style: normal;
   font-weight: 800;
   font-display: block;
-  src: url("https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansBold.woff2") format("woff2");
+  src: url("fonts/GmarketSansBold.woff2?v=20261210v10") format("woff2");
 }
 
 :root {
