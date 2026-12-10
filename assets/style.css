@@ -2172,6 +2172,25 @@ button {
 
 .foot-mark img { width: 100%; height: auto; display: block; }
 
+/* 대표자 성함은 자간을 넓혀 조판된 느낌으로 — 마지막 글자 뒤 자간은 상쇄 */
+.ceo-name {
+  letter-spacing: .25em;
+  margin-right: -.25em;
+  white-space: nowrap;
+}
+
+@media (max-width: 640px) {
+  .site-foot .wrap {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 7px;
+    padding-top: 26px;
+    padding-bottom: 30px;
+  }
+  .site-foot .wrap > span { line-height: 1.55; text-align: left; }
+  .site-foot .foot-brand { margin-bottom: 10px; }
+}
+
 /* ── modal ────────────────────────────────────────────────────────────── */
 
 .modal {

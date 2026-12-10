@@ -1,5 +1,5 @@
 #!/usr/bin/env python3
-"""라이브 푸터 검증 — 데스크톱 1440px / 모바일 390px 뷰포트에서 푸터 렌더링·가로 넘침·콘솔 에러를 확인하고 스크린샷을 남긴다.
+"""푸터 검증 — 데스크톱 1440px / 모바일 390px 뷰포트에서 푸터 렌더링·가로 넘침·콘솔 에러를 확인하고 스크린샷을 남긴다.
 
 실행: LD_LIBRARY_PATH=/workspace/.cache/browserlibs/sysroot/usr/lib/x86_64-linux-gnu python3 tools/verify_footer.py
 """
@@ -8,7 +8,7 @@ import os
 
 from playwright.sync_api import sync_playwright
 
-URL = "https://ikbiz.co.kr/?cb=v18"
+URL = os.environ.get("VERIFY_URL", "https://ikbiz.co.kr/?cb=v19")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "downloads")
 
@@ -79,9 +79,9 @@ with sync_playwright() as p:
         report[name] = info
 
         os.makedirs(OUT, exist_ok=True)
-        path = os.path.join(OUT, f"ilkwang-v18-footer-{name}.png")
+        path = os.path.join(OUT, f"ilkwang-v19-footer-{name}.png")
         page.screenshot(path=path)
-        crop = os.path.join(OUT, f"ilkwang-v18-footer-{name}-crop.png")
+        crop = os.path.join(OUT, f"ilkwang-v19-footer-{name}-crop.png")
         page.locator("footer.site-foot").screenshot(path=crop)
         info["shots"] = [path, crop]
         ctx.close()
