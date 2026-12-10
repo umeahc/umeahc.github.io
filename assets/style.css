@@ -204,7 +204,7 @@ button {
   align-items: center;
   gap: 13px;
   color: #fff;
-  transition: color .4s var(--ease-out);
+  -webkit-tap-highlight-color: transparent;
 }
 
 .site-head.solid .brand { color: var(--ink); }
@@ -257,18 +257,13 @@ button {
   font-weight: 700;
   letter-spacing: 0.025em;
   line-height: 1.06;
-  background: linear-gradient(180deg, #FFFFFF 15%, #CFE2F4 100%);
-  -webkit-background-clip: text;
-  -webkit-text-fill-color: transparent;
-  filter: drop-shadow(0 1px 2px rgba(0, 8, 20, .85)) drop-shadow(0 3px 10px rgba(0, 10, 25, .45));
+  color: #EDF5FC;
+  text-shadow: 0 1px 2px rgba(0, 8, 20, .82), 0 3px 10px rgba(0, 10, 25, .42);
 }
 
 .site-head.solid .brand-text strong {
-  background: none;
-  -webkit-background-clip: initial;
-  -webkit-text-fill-color: initial;
   color: var(--ink);
-  filter: none;
+  text-shadow: none;
 }
 
 /* the English line is pushed to the exact width of the Korean name: the three
