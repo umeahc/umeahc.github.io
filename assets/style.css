@@ -117,6 +117,18 @@ body.is-locked {
   padding-right: var(--sbw, 0px);
 }
 
+/* ── 첫 화면 잠금 ────────────────────────────────────────────────────────
+   Gmarket Sans·Outfit·Pretendard는 대체 글꼴과 글자 폭이 달라, 폰트가 늦게
+   도착하면 문서 높이와 섹션 위치가 한 번에 밀린다(모바일 기준 문서 높이 125px,
+   히어로 22px). 그래서 폰트가 준비될 때까지 body를 감춰 두고 한 번에 드러낸다.
+   `js`는 <head> 인라인 스크립트가, `fonts-ready`는 document.fonts.ready 또는
+   250ms 타임아웃(먼저 끝나는 쪽)이 붙인다. 스크립트가 없으면 잠금도 없다. */
+.js body { opacity: 0; }
+.js.fonts-ready body {
+  opacity: 1;
+  transition: opacity .16s ease-out;
+}
+
 h1, h2, h3, h4 {
   font-family: var(--display);
   color: var(--ink);
@@ -2623,6 +2635,7 @@ body.is-locked .rail {
 
 @media (prefers-reduced-motion: reduce) {
   html { scroll-behavior: auto; }
+  .js.fonts-ready body { transition: none; }
   .js .reveal { opacity: 1; transform: none; transition: none; }
   .js .reveal[data-stagger].in > * { animation: none; }
   .modal-backdrop, .modal-panel { animation: none; }

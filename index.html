@@ -17,13 +17,13 @@
 <meta property="og:url" content="https://ikbiz.co.kr/">
 <meta property="og:title" content="일광경영연구원 | 기업인증·공공조달·법무·노무·정책자금·행정">
 <meta property="og:description" content="경영지도사 제2017-077호. 현황 진단부터 실행·사후관리까지, 인증·조달·법무·노무·자금·행정 다섯 영역의 경영지도 실무.">
-<meta property="og:image" content="https://ikbiz.co.kr/assets/og.jpg?v=10">
+<meta property="og:image" content="https://ikbiz.co.kr/assets/og.jpg?v=11">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="일광경영연구원 | 기업인증·공공조달·법무·노무·정책자금·행정">
 <meta name="twitter:description" content="경영지도사 제2017-077호. 현황 진단부터 실행·사후관리까지, 인증·조달·법무·노무·자금·행정 다섯 영역의 경영지도 실무.">
-<meta name="twitter:image" content="https://ikbiz.co.kr/assets/og.jpg?v=10">
+<meta name="twitter:image" content="https://ikbiz.co.kr/assets/og.jpg?v=11">
 
 <meta name="theme-color" content="#0A1B33">
 <link rel="icon" type="image/png" sizes="64x64" href="assets/favicon.png">
@@ -36,11 +36,39 @@
 <!-- header wordmark face: preloaded so the brand name paints once, in its final font -->
 <link rel="preload" href="https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansBold.woff2" as="font" type="font/woff2" crossorigin>
 <link rel="preload" href="https://cdn.jsdelivr.net/gh/fonts-archive/GmarketSans/GmarketSansMedium.woff2" as="font" type="font/woff2" crossorigin>
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=swap">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=block">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/variable/woff2/SUIT-Variable.css">
-<link rel="stylesheet" href="assets/style.css?v=20261210v7">
+<link rel="stylesheet" href="assets/style.css?v=20261210v8">
 <script>document.documentElement.className += " js";</script>
+<script>
+/* 첫 화면을 웹폰트가 준비된 뒤에 한 번에 그린다.
+   Outfit·Pretendard·Gmarket Sans는 대체 글꼴과 글자 폭이 달라, 먼저 그린 뒤
+   폰트가 갈아끼워지면 문서 높이가 한 번 출렁인다(모바일 125px).
+   document.fonts.ready가 끝나거나 250ms가 지나면(둘 중 먼저) body를 보여 준다.
+   JS가 없으면 .js 클래스가 붙지 않아 이 잠금은 아예 적용되지 않는다. */
+(function () {
+  var el = document.documentElement, shown = false;
+  function reveal() {
+    if (shown) return;
+    shown = true;
+    el.classList.add("fonts-ready");
+  }
+  setTimeout(reveal, 250);
+  function waitFonts() {
+    if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+      document.fonts.ready.then(reveal, reveal);
+    } else {
+      reveal();
+    }
+  }
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", waitFonts, { once: true });
+  } else {
+    waitFonts();
+  }
+})();
+</script>
 
 <script type="application/ld+json">
 {
@@ -840,6 +868,6 @@
   <p class="quote">인증서 모델명·등록 세부품명·식별번호 속성·납품 사양, 네 가지를 한 표에 놓고 대조하십시오.</p>
 </template>
 
-<script src="assets/main.js?v=20261210v7"></script>
+<script src="assets/main.js?v=20261210v8"></script>
 </body>
 </html>
