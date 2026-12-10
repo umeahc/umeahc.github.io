@@ -8,7 +8,7 @@ import os
 
 from playwright.sync_api import sync_playwright
 
-URL = os.environ.get("VERIFY_URL", "https://ikbiz.co.kr/?cb=v19")
+URL = os.environ.get("VERIFY_URL", "https://ikbiz.co.kr/?no_track=1&cb=v21")
 ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "downloads")
 

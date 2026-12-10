@@ -3,6 +3,86 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+
+<!-- ── Google Analytics 4 (G-PMNQKR0SCC) ──────────────────────────────────
+     방문자 통계는 일반 방문자만 센다. 관리자 기기(폰·PC)와 자동화·점검 접속은
+     gtag.js를 아예 내려받지 않아 히트가 생기지 않는다.
+       · https://ikbiz.co.kr/?no_track=1  → 이 브라우저를 관리자 기기로 등록
+       · https://ikbiz.co.kr/?no_track=0  → 관리자 기기 등록 해제
+       · navigator.webdriver === true (자동화·점검 브라우저)도 측정하지 않는다
+     만에 하나 스크립트가 로드되어도 window['ga-disable-G-PMNQKR0SCC'] 로 수집을 막는다.
+     등록은 localStorage('ik_ga_optout')에 남으므로 같은 기기는 다시 열어도 제외된다. -->
+<script>
+(function () {
+  var ID = "G-PMNQKR0SCC";
+  var KEY = "ik_ga_optout";
+
+  function isOptedOut() {
+    try { return window.localStorage.getItem(KEY) === "1"; } catch (e) { return false; }
+  }
+  function setOptedOut(on) {
+    try {
+      if (on) window.localStorage.setItem(KEY, "1");
+      else window.localStorage.removeItem(KEY);
+    } catch (e) {}
+  }
+
+  /* 관리자 기기를 등록한 그 순간에만, 화면 아래에 3.5초 안내를 띄운다.
+     일반 방문자에게는 이 요소 자체가 만들어지지 않는다. */
+  function showToast() {
+    var painted = false;
+    function paint() {
+      if (painted) return;
+      painted = true;
+      var el = document.createElement("div");
+      el.className = "ga-note";
+      el.setAttribute("role", "status");
+      el.textContent = "관리자 기기 등록 완료 — 이 기기의 접속은 방문자 통계에서 제외됩니다.";
+      document.body.appendChild(el);
+      requestAnimationFrame(function () { el.classList.add("is-in"); });
+      setTimeout(function () {
+        el.classList.add("is-out");
+        setTimeout(function () {
+          if (el.parentNode) el.parentNode.removeChild(el);
+        }, 420);
+      }, 3500);
+    }
+    if (document.body) paint();
+    else document.addEventListener("DOMContentLoaded", paint, { once: true });
+  }
+
+  var wasOptedOut = isOptedOut();
+  var flag = null;
+  try {
+    var hit = (window.location.search || "").match(/[?&]no_track=([01])(?:&|$)/);
+    if (hit) flag = hit[1];
+  } catch (e) {}
+
+  if (flag === "1") setOptedOut(true);
+  else if (flag === "0") setOptedOut(false);
+
+  var optedOut = flag === "1" || (flag !== "0" && wasOptedOut);
+  var automated = false;
+  try { automated = navigator.webdriver === true; } catch (e) {}
+
+  if (optedOut || automated) {
+    window["ga-disable-" + ID] = true;
+    if (flag === "1" && !wasOptedOut) showToast();
+    return;
+  }
+
+  window.dataLayer = window.dataLayer || [];
+  function gtag() { window.dataLayer.push(arguments); }
+  gtag("js", new Date());
+  gtag("config", ID);
+
+  var s = document.createElement("script");
+  s.async = true;
+  s.src = "https://www.googletagmanager.com/gtag/js?id=" + ID;
+  document.head.appendChild(s);
+})();
+</script>
+
 <title>일광경영연구원 | 기업인증·공공조달·법무·노무·정책자금·행정 경영지도 실무</title>
 <meta name="description" content="전국 제조·중소기업의 기업인증(벤처·이노비즈·메인비즈·소부장·뿌리·가족친화), 공공조달(나라장터·MAS·벤처나라), 법무·노무, 정책자금, 행정 및 기타(HACCP·제품인증·행정인허가)까지 — 기업 현장에 필요한 5대 핵심 실무. 현황 진단부터 실행·사후관리까지, 필요한 서류와 일정을 숫자로 정리합니다. 경영지도사 제2017-077호.">
 <meta name="author" content="일광경영연구원">
@@ -39,7 +119,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=block">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/variable/woff2/SUIT-Variable.css">
-<link rel="stylesheet" href="assets/style.css?v=20261210v12">
+<link rel="stylesheet" href="assets/style.css?v=20261210v13">
 <script>document.documentElement.className += " js";</script>
 <script>
 /* 첫 화면을 웹폰트가 준비된 뒤에 한 번에 그린다.

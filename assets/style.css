@@ -2716,3 +2716,48 @@ body.is-locked .rail {
     transition-delay: 0ms !important;
   }
 }
+
+/* ── 관리자 기기 등록 안내 토스트 ────────────────────────────────────────
+   `?no_track=1`로 관리자 기기를 등록한 그 순간에만 3.5초 동안 화면 아래에
+   뜬다(<head> 인라인 스크립트가 요소를 만들고 지운다). 일반 방문자에게는
+   요소 자체가 생성되지 않으므로 이 화면에 나타나는 일이 없다.
+   가로 넘침이 생기지 않도록 max-width는 뷰포트 기준으로 잡고,
+   position: fixed라 문서 높이·스크롤 위치에는 영향을 주지 않는다. */
+.ga-note {
+  position: fixed;
+  left: 50%;
+  bottom: calc(22px + env(safe-area-inset-bottom, 0px));
+  transform: translate(-50%, 10px);
+  z-index: 400;
+  width: max-content;
+  max-width: calc(100vw - 32px);
+  box-sizing: border-box;
+  padding: 12px 22px;
+  border-radius: 999px;
+  background: var(--navy-deep);
+  border: 1px solid rgba(143, 195, 234, .32);
+  color: #fff;
+  font-family: var(--sans);
+  font-size: 13px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.55;
+  text-align: center;
+  word-break: keep-all;
+  box-shadow: 0 12px 34px -10px rgba(7, 26, 51, .5);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity .3s ease, transform .3s ease;
+}
+
+.ga-note.is-in { opacity: 1; transform: translate(-50%, 0); }
+.ga-note.is-out { opacity: 0; transform: translate(-50%, 10px); }
+
+@media (max-width: 480px) {
+  .ga-note {
+    bottom: calc(18px + env(safe-area-inset-bottom, 0px));
+    padding: 11px 18px;
+    font-size: 12.5px;
+    border-radius: 18px;
+  }
+}

@@ -7,6 +7,15 @@
 - 외부 라이브러리 없음. Outfit(Google Fonts)·Pretendard·SUIT는 CDN을 쓰고, 차단 시 시스템 서체로 대체됩니다. **Gmarket Sans는 `assets/fonts/`에 서브셋으로 자체 호스팅**합니다(아래 참조).
 - 문의 폼: Static Forms 엔드포인트(`https://api.staticforms.dev/submit`, apiKey `sf_2b54f61283547a8165faa476`)로 페이지 안에서 바로 전송합니다. 문의는 `rcm79@naver.com` 으로 오고, 대시보드는 https://www.staticforms.dev/app 에서 같은 메일의 로그인 코드로 들어갑니다. 무료 한도는 30일마다 250건입니다.
 
+## 방문자 통계 (Google Analytics 4)
+
+- 측정 ID **`G-PMNQKR0SCC`** (스트림 `일광경영연구원 홈페이지`, https://ikbiz.co.kr). `index.html` `<head>` 맨 앞의 인라인 스크립트가 `googletagmanager.com/gtag/js` 를 비동기로 넣고 `config` 를 보냅니다.
+- **관리자 기기는 통계에서 뺀다.** 등록하면 그 브라우저는 `localStorage.ik_ga_optout = '1'` 을 들고, gtag.js 를 아예 내려받지 않는다(만에 하나 로드돼도 `window['ga-disable-G-PMNQKR0SCC'] = true`).
+  - 등록: `https://ikbiz.co.kr/?no_track=1` — 처음 등록할 때만 화면 아래에 3.5초 안내 토스트가 뜬다.
+  - 해제: `https://ikbiz.co.kr/?no_track=0`
+  - `navigator.webdriver === true`(자동화·점검 브라우저)는 등록 없이도 측정하지 않는다.
+- 검증: `python3 tools/verify_ga4.py` — 등록/재접속 GA 요청 0건, 일반 방문자 gtag.js 로드, 콘솔 에러·가로 넘침을 데스크톱 1440·모바일 390에서 확인한다. 실제 히트는 `google-analytics.com` 요청을 204로 받아 막는다.
+
 ## 서체 — Gmarket Sans 자체 호스팅
 
 - `assets/fonts/GmarketSansMedium.woff2`(≈119 KB), `GmarketSansBold.woff2`(≈111 KB). 원본 배포본은 각각 361/365 KB로, 필요한 글자만 남긴 서브셋입니다.
