@@ -4,10 +4,12 @@
 확인하는 것
   1) 처음 페이지를 열 때 `assets/mulsang-art.webp` 요청 0건 (누를 때만 불러온다)
   2) 초기 로드 콘솔 에러 0건, 4xx/5xx 0건, 가로 넘침 0px (데스크톱 1440 / 모바일 390)
-  3) 푸터 로고 클릭 → 그림이 뜨고 전환(1.15s) 완료 뒤 스크린샷
+  3) 푸터 로고 클릭 → 그림이 뜨고 전환(2.4s, 배경 딤드 1.1s) 완료 뒤 스크린샷
   4) 오버레이 안에 글자(문구)가 없음, 이미지 크기 max-width 320px / 76vw 이하
   5) 2026-12-11 캡틴 지시대로 금빛 윤광 스윕·숨결 글로우가 없음
-     (.egg-sheen·.egg-glow 요소 미존재, 그림 카드에 CSS 애니메이션 0건, 전환만 1.15s)
+     (.egg-sheen·.egg-glow 요소 미존재, 그림 카드에 CSS 애니메이션 0건, 전환만 2.2/2.4s)
+  5-1) 2026-12-12 캡틴 지시 `천천히 좀더 은은하게` — 전환 초·중반에 그림이 아직
+     반투명·흐림 상태로 남아 있는지(빠르게 튀어오르지 않는지) 확인
   6) Esc 로 닫힘, 다시 열어 배경 클릭으로 닫힘, 이미지는 두 번째 열 때 재요청 없음(캐시)
   7) prefers-reduced-motion: reduce 에서도 추가 연출 없이 같은 정적 등장
 
@@ -34,11 +36,15 @@ EGG_VERSION = "v=20261211v3"
 STATE_JS = """() => {
   const fig = document.querySelector('.egg-figure');
   const figCss = getComputedStyle(fig);
+  const veilCss = getComputedStyle(document.querySelector('.egg-veil'));
   return {
     sheen: !!document.querySelector('.egg-sheen'),
     glow: !!document.querySelector('.egg-glow'),
     figAnims: fig.getAnimations({subtree: true}).map(a => a.animationName || 'transition'),
     transitionMs: figCss.transitionDuration,
+    veilMs: veilCss.transitionDuration,
+    opacity: parseFloat(figCss.opacity),
+    filter: figCss.filter,
     src: (document.getElementById('egg-art').getAttribute('src') || '')
   };
 }"""
@@ -93,14 +99,24 @@ def run(pw, name, w, h):
     check(not early["sheen"] and not early["glow"], "스윕·글로우 레이어 없음",
           f"sheen {early['sheen']} / glow {early['glow']}")
     check(EGG_VERSION in (early["src"] or ""), "새 그림 캐시버스터 적용", early["src"])
-    check("1.15s" in early["transitionMs"], "등장 전환 1.15s", early["transitionMs"])
+    check("2.2s" in early["transitionMs"] and "2.4s" in early["transitionMs"],
+          "등장 전환 2.2s/2.4s", early["transitionMs"])
+    check("1.1s" in early["veilMs"], "배경 딤드 전환 1.1s", early["veilMs"])
+
+    # 전환 중반(약 0.4s) — 아직 반투명·흐림이면 빠르게 튀어오르지 않는다는 뜻
+    page.wait_for_timeout(250)
+    mid = page.evaluate(STATE_JS)
+    check(mid["opacity"] < 0.92 and "blur" in mid["filter"],
+          "중반에도 반투명·흐림(은은한 등장)",
+          f'opacity {mid["opacity"]:.2f} / filter {mid["filter"]}')
 
     # 스윕이 없으므로 전환 도중 프레임을 한 장 남긴다
     fade_shot = os.path.join(OUT, f"{SHOT_PREFIX}-{name}-fade.png")
     page.screenshot(path=fade_shot)
     print(f"  shot  {fade_shot}  (안개 걷힘 도중)")
 
-    page.wait_for_timeout(1200)
+    # 필터 전환이 2.4s 이므로 완료까지 넉넉히 기다린다(중반 0.4s + 2.2s)
+    page.wait_for_timeout(2200)
 
     shown = page.evaluate("""() => {
       const fig = document.querySelector('.egg-figure');
