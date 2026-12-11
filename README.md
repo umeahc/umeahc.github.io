@@ -49,6 +49,15 @@
 - 푸터 브랜드(`.site-foot .foot-brand`) 조판: 상호는 16px·자간 `.14em`·밝기 `.92`로 주연, 영문은 6px·자간 `.015em`·단어간격 `.06em`·`text-rendering: geometricPrecision` 으로 두어 **영문 잉크 폭이 상호 잉크 폭과 좌우 끝선에서 0.5px 안쪽으로 맞물리게** 합니다(실측 117.0 vs 117.0px). 영문이 6px대라 `geometricPrecision` 이 없으면 글자 간격이 정수 픽셀로 뭉개져 들쭉날쭉해지고, 같은 조건에서 데스크톱·모바일 폭이 9%까지 벌어집니다(6.0px 적용 뒤 두 뷰포트 117.8px 동일). 상호·영문 문구나 폰트를 바꾸면 `python3 tools/verify_foot_balance.py` 로 잉크 폭·`nameW`/`engW`(0.97~1.00)·로고 타일(31px, 글자 블록 높이 31px와 일치) 세로 정렬을 다시 확인합니다.
 - 푸터 대표 표기: `<span>대표 <span class="ceo-name">임채무</span></span>` 구조에서 `.ceo-name` 은 자간 `.25em`(마지막 글자 뒤 자간은 `margin-right: -.25em` 로 상쇄)에 **`margin-left: .45em`** 을 더해 라벨과 성함을 띄웁니다. 기본 공백만 있을 때 라벨-성함 간격이 2.9px로 성함 글자 사이(자간)와 거의 같아 `대표임채무`처럼 붙어 보였고, 지금은 8.1px(1440·390 동일)입니다. 자간·글자 크기를 바꾸면 `margin-left` 도 `em` 단위라 함께 따라갑니다.
 
+## 푸터 로고 이스터에그 (사주 물상)
+
+- 푸터의 작은 로고 타일(`#foot-egg`)을 누르면 캡틴의 사주 물상 그림이 문구 없이 그림 한 장으로만 중앙에 떠오릅니다. 겉으로는 밑줄·배지·안내 문구를 두지 않고 `cursor: pointer` 만 줍니다.
+- 원본 `downloads/captain-saju-mulsang.png`(1199×1312)를 가로 760px·`webp` 품질 74로 줄여 `assets/mulsang-art.webp`(88KB)로 둡니다.
+- **초기 로딩에 실리지 않습니다.** `<img id="egg-art">` 는 `src` 없이 두고, 로고를 누른 순간 `main.js` 가 `src` 를 넣어 그때 처음 요청합니다(두 번째부터는 캐시).
+- 연출: 배경은 딥네이비 딤드(`rgba(4,12,26,.74)`) + `backdrop-filter: blur(6px)`, 그림은 `opacity 0 · blur(12px) · brightness(.85) · scale(.96)` 에서 `cubic-bezier(.22,1,.36,1)` 1.15s 로 선명·정상 크기에 이릅니다. 그림이 도착한 뒤(`img load`) 전환을 시작하므로 빈 상자가 먼저 번지는 일이 없습니다.
+- 크기 `min(320px, 76vw)` · 모서리 14px · 옅은 비네팅으로 사이트 톤에 잠기게 합니다. 그림·배경 어디를 눌러도, `Esc` 로도 닫힙니다(닫힘은 .38s 로 더 짧게).
+- 검증: `python3 tools/verify_easter_egg.py` — 초기 로드 그림 요청 0건, 콘솔 에러·4xx/5xx·가로 넘침 0, 클릭 후 그림 크기·중앙 정렬·전환 완료, 오버레이 문구 0자, `Esc`·배경 클릭 닫힘, 두 번째 열기 재요청 0건을 데스크톱 1440·모바일 390에서 확인하고 `downloads/ikbiz-easter-egg-{desktop,mobile}.png` 를 남깁니다.
+
 ## 공유 카드 (og.jpg)
 
 - `tools/make_assets.py` 의 `og_card()` 가 1200×630으로 생성합니다(딥네이비 그라데이션 + 흰 심볼 + 5대 실무 문구).

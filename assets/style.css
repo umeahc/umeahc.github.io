@@ -2171,6 +2171,11 @@ button {
   padding: 3px;
   display: grid;
   place-items: center;
+  /* 로고 타일은 이스터에그의 문이다 — 겉으로는 아무 표시도 두지 않고 손가락 커서만 */
+  cursor: pointer;
+  touch-action: manipulation;
+  -webkit-tap-highlight-color: transparent;
+  user-select: none;
 }
 
 .foot-mark img { width: 100%; height: auto; display: block; }
@@ -2194,6 +2199,87 @@ button {
   }
   .site-foot .wrap > span { line-height: 1.55; text-align: left; }
   .site-foot .foot-brand { margin-bottom: 10px; }
+}
+
+/* ── footer easter egg ─────────────────────────────────────────────────
+   푸터의 작은 로고를 누르면 사주 물상을 그림 한 장으로만 띄운다(문구 없음).
+   이미지는 누를 때 main.js가 src를 넣어 불러오므로 초기 로딩에는 실리지 않고,
+   열리면 흐린 안개가 걷히듯 blur(12px)에서 1.15s에 걸쳐 서서히 선명해진다. */
+
+.egg {
+  position: fixed;
+  inset: 0;
+  z-index: 300;
+  display: grid;
+  place-items: center;
+  padding: clamp(16px, 4vw, 40px);
+  touch-action: none;
+  overscroll-behavior: contain;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.egg[hidden] { display: none; }
+
+.egg-veil {
+  position: absolute;
+  inset: 0;
+  background: rgba(4, 12, 26, .74);
+  -webkit-backdrop-filter: blur(6px) saturate(.92);
+  backdrop-filter: blur(6px) saturate(.92);
+  opacity: 0;
+  transition: opacity .62s var(--ease-out);
+}
+
+.egg.is-in .egg-veil { opacity: 1; }
+
+.egg-figure {
+  position: relative;
+  margin: 0;
+  width: min(320px, 76vw);
+  aspect-ratio: 760 / 832;
+  border-radius: 14px;
+  overflow: hidden;
+  cursor: pointer;
+  box-shadow:
+    0 46px 100px -34px rgba(2, 8, 20, .88),
+    0 0 0 1px rgba(143, 195, 234, .13);
+  opacity: 0;
+  filter: blur(12px) brightness(.85);
+  transform: scale(.96);
+  transition:
+    opacity 1.15s cubic-bezier(.22, 1, .36, 1),
+    filter 1.15s cubic-bezier(.22, 1, .36, 1),
+    transform 1.15s cubic-bezier(.22, 1, .36, 1);
+}
+
+.egg-figure.is-shown {
+  opacity: 1;
+  filter: none;
+  transform: none;
+}
+
+/* 사이트 딥블루 톤에 잠기도록 가장자리에만 아주 옅은 비네팅 */
+.egg-figure::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: radial-gradient(118% 92% at 50% 42%, rgba(6, 18, 36, 0) 58%, rgba(6, 18, 36, .34) 100%);
+}
+
+.egg-art {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+}
+
+/* 닫힐 때는 열 때보다 짧게 — 눌렀다는 느낌만 남기고 빨리 물러난다 */
+.egg.is-out .egg-veil,
+.egg.is-out .egg-figure {
+  transition-duration: .38s;
+  transition-timing-function: cubic-bezier(.4, 0, .5, 1);
 }
 
 /* ── modal ────────────────────────────────────────────────────────────── */

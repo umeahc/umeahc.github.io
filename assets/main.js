@@ -1028,4 +1028,72 @@
   }
 
   copyBtn.addEventListener("click", copyInquiry);
+
+  /* ── footer easter egg ──────────────────────────────────────────────
+     푸터의 작은 로고(#foot-egg)를 눌렀을 때만 물상 그림을 불러와 띄운다.
+     처음 페이지를 열 때는 이미지 요청이 없다 — src를 그 순간에 채우고,
+     그림이 도착한 다음에야 흐림이 걷히는 전환을 시작한다. */
+  var egg = document.getElementById("egg");
+  var eggMark = document.getElementById("foot-egg");
+  var eggArt = document.getElementById("egg-art");
+  var eggFig = egg ? egg.querySelector(".egg-figure") : null;
+  var eggTimer = 0;
+  var EGG_SRC = "assets/mulsang-art.webp";
+
+  function revealEgg() {
+    if (!egg || !egg.classList.contains("is-in")) return;
+    window.requestAnimationFrame(function () {
+      if (eggFig) eggFig.classList.add("is-shown");
+    });
+  }
+
+  function openEgg() {
+    if (!egg || egg.classList.contains("is-in")) return;
+    window.clearTimeout(eggTimer);
+    egg.classList.remove("is-out");
+    egg.hidden = false;
+    void egg.offsetWidth;            /* 전환 시작점을 지금 상태로 고정 */
+    egg.classList.add("is-in");
+
+    if (!eggArt) return;
+    if (eggArt.getAttribute("src")) { revealEgg(); return; }
+
+    eggArt.addEventListener("load", revealEgg, { once: true });
+    eggArt.addEventListener("error", function () {
+      eggArt.removeAttribute("src");  /* 다음에 누르면 다시 시도 */
+      closeEgg();
+    }, { once: true });
+    eggArt.src = EGG_SRC;
+  }
+
+  function closeEgg() {
+    if (!egg || !egg.classList.contains("is-in")) return;
+    egg.classList.remove("is-in");
+    egg.classList.add("is-out");
+    if (eggFig) eggFig.classList.remove("is-shown");
+    window.clearTimeout(eggTimer);
+    eggTimer = window.setTimeout(function () {
+      egg.hidden = true;
+      egg.classList.remove("is-out");
+    }, 480);
+  }
+
+  if (eggMark) {
+    eggMark.addEventListener("click", openEgg);
+    eggMark.addEventListener("keydown", function (e) {
+      if (e.key === "Enter" || e.key === " " || e.key === "Spacebar") {
+        e.preventDefault();
+        openEgg();
+      }
+    });
+  }
+
+  if (egg) {
+    egg.addEventListener("click", function (e) {
+      if (e.target && e.target.closest && e.target.closest("[data-egg-close]")) closeEgg();
+    });
+    document.addEventListener("keydown", function (e) {
+      if (e.key === "Escape" || e.key === "Esc") closeEgg();
+    });
+  }
 })();
