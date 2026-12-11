@@ -2142,28 +2142,30 @@ button {
   line-height: 1.32;
 }
 
-/* 상호를 주연으로 — 영문은 상호 폭 안쪽에 단정히 받치도록 축소·자간 슬림화 */
+/* 상호를 주연으로 — 영문은 상호 좌우 끝선에 단정히 맞물리도록 크기·자간을 재조정 */
 .foot-txt b {
   font-family: var(--display);
   font-size: 16px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: 0.14em;
   color: rgba(255, 255, 255, .92);
 }
 
 .foot-txt small {
   margin-top: 2px;
   font-family: var(--latin);
-  font-size: 4.8px;
+  font-size: 6px;
   font-weight: 600;
-  letter-spacing: .06em;
-  word-spacing: .18em;
-  color: rgba(143, 195, 234, .58);
+  letter-spacing: .015em;
+  word-spacing: .06em;
+  color: rgba(143, 195, 234, .60);
+  /* 6px 대에서 글자 간격이 정수 픽셀로 뭉개져 들쭉날쭉해지는 것을 막고 균일하게 배치 */
+  text-rendering: geometricPrecision;
 }
 
 .foot-mark {
-  width: 30px;
-  height: 30px;
+  width: 31px;
+  height: 31px;
   border-radius: 8px;
   background: #FFFFFF;
   padding: 3px;
