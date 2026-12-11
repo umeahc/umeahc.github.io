@@ -47,6 +47,7 @@
   - 파비콘·터치 아이콘·공유 카드: 컬러 심볼.
 - 헤더 로고 높이는 상호 2줄 높이(`--brand-size × 1.62 + 3px`)에 맞추고, 영문 `CERTIFIED MANAGEMENT CONSULTANT` 는 `inline-flex` + `justify-content: space-between` 으로 세 단어를 양끝에 붙여 한글 상호의 좌우 끝선과 정확히 일치시킵니다(폰트 추적값 추정에 의존하지 않음).
 - 푸터 브랜드(`.site-foot .foot-brand`) 조판: 상호는 16px·자간 `.14em`·밝기 `.92`로 주연, 영문은 6px·자간 `.015em`·단어간격 `.06em`·`text-rendering: geometricPrecision` 으로 두어 **영문 잉크 폭이 상호 잉크 폭과 좌우 끝선에서 0.5px 안쪽으로 맞물리게** 합니다(실측 117.0 vs 117.0px). 영문이 6px대라 `geometricPrecision` 이 없으면 글자 간격이 정수 픽셀로 뭉개져 들쭉날쭉해지고, 같은 조건에서 데스크톱·모바일 폭이 9%까지 벌어집니다(6.0px 적용 뒤 두 뷰포트 117.8px 동일). 상호·영문 문구나 폰트를 바꾸면 `python3 tools/verify_foot_balance.py` 로 잉크 폭·`nameW`/`engW`(0.97~1.00)·로고 타일(31px, 글자 블록 높이 31px와 일치) 세로 정렬을 다시 확인합니다.
+- 푸터 대표 표기: `<span>대표 <span class="ceo-name">임채무</span></span>` 구조에서 `.ceo-name` 은 자간 `.25em`(마지막 글자 뒤 자간은 `margin-right: -.25em` 로 상쇄)에 **`margin-left: .45em`** 을 더해 라벨과 성함을 띄웁니다. 기본 공백만 있을 때 라벨-성함 간격이 2.9px로 성함 글자 사이(자간)와 거의 같아 `대표임채무`처럼 붙어 보였고, 지금은 8.1px(1440·390 동일)입니다. 자간·글자 크기를 바꾸면 `margin-left` 도 `em` 단위라 함께 따라갑니다.
 
 ## 공유 카드 (og.jpg)
 
