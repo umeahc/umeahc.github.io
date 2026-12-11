@@ -1924,6 +1924,37 @@ button {
 .form-fields[hidden],
 .form-done[hidden] { display: none; }
 
+.form-promise {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 7px 20px;
+  margin: 0 0 22px;
+  padding: 0 0 18px;
+  border-bottom: 1px solid var(--line-soft);
+  font-size: 11.5px;
+  font-weight: 500;
+  letter-spacing: -0.01em;
+  line-height: 1.5;
+  color: var(--muted);
+}
+
+.form-promise li {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  white-space: nowrap;
+}
+
+.form-promise li::before {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  flex: none;
+  background: var(--accent);
+  opacity: .5;
+}
+
 .form-row {
   display: grid;
   grid-template-columns: 1fr 1fr;
