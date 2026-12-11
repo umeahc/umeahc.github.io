@@ -82,3 +82,5 @@
 - 전화 010-6315-4177
 - 이메일 rcm79@naver.com
 - 주소 전남광주통합특별시 북구 첨단연신로 45, 첨단리채비즈타워 B동 505호
+- 폼 위 안심 문구(`.form-promise`, 2026-12-11): `#form-fields` 맨 앞의 `ul` 4항목 — 1차 상담 무료 · 비밀 유지 · 원치 않는 영업 연락 없음 · 영업일 기준 당일~익일 회신. 항목은 `white-space: nowrap` 이라 뜻이 끊기지 않고 항목 단위로만 줄바꿈된다(1440 한 줄 / 390 두 줄). 접수 화면으로 넘어가면 `#form-fields` 와 함께 숨는다.
+- 검증: `python3 tools/verify_v3.py` — 히어로 하단 바·안심 문구·실무 차별점 문구를 1440·390에서 확인하고, 콘솔 에러·4xx/5xx·가로 넘침, 폼 제출 흐름(전송은 가로채 가짜 성공)까지 점검하며 `downloads/ikbiz-hero-v3.png`·`ikbiz-contact-v3.png`·`ikbiz-hero-mobile-v3.png`·`ikbiz-contact-mobile-v3.png` 를 남긴다.

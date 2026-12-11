@@ -199,8 +199,16 @@ with sync_playwright() as p:
 
         # ── 문의 섹션 ────────────────────────────────────────────────
         page.wait_for_timeout(400)
+        page.evaluate("document.activeElement && document.activeElement.blur()")
+        hide_header = None
+        if name == "mobile":
+            # 섹션이 뷰포트보다 길어 픽스처 캡처 시 고정 헤더가 중간에 겹친다 — 캡처하는 동안만 숨긴다
+            hide_header = page.add_style_tag(content="header { display: none !important; }")
+            page.wait_for_timeout(300)
         contact_path = os.path.join(OUT, contact_shot)
         page.locator("#contact").screenshot(path=contact_path)
+        if hide_header:
+            hide_header.evaluate("el => el.remove()")
         shots.append(contact_path)
         ctx.close()
     browser.close()
