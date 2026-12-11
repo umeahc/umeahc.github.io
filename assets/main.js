@@ -1038,7 +1038,7 @@
   var eggArt = document.getElementById("egg-art");
   var eggFig = egg ? egg.querySelector(".egg-figure") : null;
   var eggTimer = 0;
-  var EGG_SRC = "assets/mulsang-art.webp?v=20261211v2";
+  var EGG_SRC = "assets/mulsang-art.webp?v=20261211v3";
 
   function revealEgg() {
     if (!egg || !egg.classList.contains("is-in")) return;

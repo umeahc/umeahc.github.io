@@ -2234,11 +2234,11 @@ button {
 
 .egg-figure {
   position: relative;
-  isolation: isolate;           /* 빛 레이어가 카드 안에서만 섞이도록 */
   margin: 0;
   width: min(320px, 76vw);
   aspect-ratio: 1 / 1;
   border-radius: 14px;
+  overflow: hidden;
   cursor: pointer;
   box-shadow:
     0 46px 100px -34px rgba(2, 8, 20, .88),
@@ -2272,99 +2272,7 @@ button {
   display: block;
   width: 100%;
   height: 100%;
-  border-radius: inherit;
   object-fit: cover;
-}
-
-/* ── 금빛 유광 스윕 + 숨결 글로우 ─────────────────────────────────────────
-   그림이 선명해지는 1.15s 전환에 맞추어, 0.7s 뒤 금빛 빛줄기가 왼쪽 위에서
-   오른쪽 아래로 한 번 스르르 지나가고(1.2s, 1회), 그 뒤로 황금·딥블루
-   후광이 5.8s 주기로 아주 천천히 숨을 쉰다. 두 연출 모두 `.is-shown`
-   클래스에만 붙어 있어 닫히면 사라지고, 다시 열 때마다 처음부터 새로 시작한다. */
-
-.egg-glow {
-  position: absolute;
-  inset: -6px;
-  z-index: -1;
-  border-radius: 18px;
-  pointer-events: none;
-  box-shadow:
-    0 0 26px 2px rgba(255, 202, 110, .50),
-    0 0 62px 14px rgba(96, 156, 226, .34);
-  filter: blur(6px);
-  opacity: 0;
-  transition: opacity .4s ease-out;
-}
-
-.egg-figure.is-shown .egg-glow {
-  animation: egg-breathe 5.8s ease-in-out 1.5s infinite both;
-}
-
-@keyframes egg-breathe {
-  0%, 100% { opacity: .48; transform: scale(.99); }
-  50%      { opacity: .82; transform: scale(1.018); }
-}
-
-.egg-sheen {
-  position: absolute;
-  inset: 0;
-  z-index: 2;
-  border-radius: inherit;
-  overflow: hidden;
-  pointer-events: none;
-  opacity: 0;
-  transition: opacity .35s ease-out;
-}
-
-.egg-figure.is-shown .egg-sheen { opacity: 1; }
-
-/* 빛줄기는 두 겹 — 좁은 금빛 코어(금박의 결)와 넓게 번지는 따뜻한 윤광(빛무리).
-   둘 다 112도 대각선을 타고 왼쪽 위에서 오른쪽 아래로 지나간다. */
-.egg-sheen::before,
-.egg-sheen::after {
-  content: "";
-  position: absolute;
-  top: -50%;
-  left: 0;
-  width: 100%;
-  height: 200%;
-}
-
-.egg-sheen::before {
-  filter: blur(4px);
-  background: linear-gradient(112deg,
-    rgba(255, 186, 60, 0) 46.4%,
-    rgba(255, 196, 84, .26) 49%,
-    rgba(255, 224, 148, .84) 50%,
-    rgba(255, 196, 84, .26) 51%,
-    rgba(255, 186, 60, 0) 53.6%);
-}
-
-.egg-sheen::after {
-  filter: blur(10px);
-  background: linear-gradient(112deg,
-    rgba(255, 190, 80, 0) 36%,
-    rgba(255, 178, 56, .12) 44%,
-    rgba(255, 196, 96, .20) 50%,
-    rgba(255, 178, 56, .12) 56%,
-    rgba(255, 190, 80, 0) 64%);
-  mix-blend-mode: screen;   /* 빛만 더해 그림을 허옇게 덮지 않는다 */
-}
-
-.egg-figure.is-shown .egg-sheen::before,
-.egg-figure.is-shown .egg-sheen::after {
-  animation: egg-sweep 1.2s cubic-bezier(.42, 0, .58, 1) .7s 1 both;
-}
-
-@keyframes egg-sweep {
-  from { transform: translate3d(-135%, 0, 0); }
-  to   { transform: translate3d(135%, 0, 0); }
-}
-
-/* 움직임을 줄이기로 한 환경에서는 스윕·호흡 없이 은은한 후광만 정적으로 */
-@media (prefers-reduced-motion: reduce) {
-  .egg-sheen { display: none; }
-  .egg-figure.is-shown .egg-glow { animation: none; opacity: .34; }
 }
 
 /* 닫힐 때는 열 때보다 짧게 — 눌렀다는 느낌만 남기고 빨리 물러난다 */
