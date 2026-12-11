@@ -7,6 +7,8 @@
   2) 콘솔 에러 0, 4xx/5xx 0, 가로 넘침 0px
   3) 히어로 하단 바 3칸 — '전문·평가위원' 중복이 사라지고 '첫 상담' 혜택 문구가 들어갔는지,
      1440·390에서 각 칸이 한 줄로 정리되는지
+     (히어로 보조문구 .hero-copy .sub는 2026-12-11 캡틴 지시로 이전 버전
+      "기업 현장에 필요한 다섯 영역을 아우르는 …체계적으로 정리해 드립니다."로 복원했다)
   4) 문의 폼 안심 문구(.form-promise) 4항목 노출, 모바일에서 항목 중간 줄바꿈 없음
   5) 문의 폼 기능 — 빈 제출 시 안내 문구, 정상 제출 시(전송은 가로채 가짜 성공) 접수 화면 전환
 
@@ -142,8 +144,8 @@ with sync_playwright() as p:
               json.dumps([i["text"] for i in info["promiseItems"]], ensure_ascii=False))
         check(all(i["h"] <= 20 for i in info["promiseItems"]), "안심 문구 항목 중간 줄바꿈 없음",
               str([i["h"] for i in info["promiseItems"]]))
-        check("원문과 대조" in info["eyebrow"] and "사후관리" in info["eyebrow"],
-              "히어로 보조문구에 실무 차별점", info["eyebrow"][:60] + "…")
+        check("다섯 영역을 아우르는" in info["eyebrow"] and "체계적으로 정리해 드립니다" in info["eyebrow"],
+              "히어로 보조문구가 이전 버전으로 복원됨", info["eyebrow"][:60] + "…")
         check("원문에서 확인" in info["servicesDesc"], "업무영역 소개에 실무 흐름", info["servicesDesc"][:50] + "…")
 
         # ── 히어로 전체 ────────────────────────────────────────────────

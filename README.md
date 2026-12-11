@@ -75,6 +75,7 @@
 ## 배경
 
 - 히어로·문의 섹션: 사진 없이 딥블루 그라데이션 + 은은한 그리드.
+- 히어로 중앙 소개 문구(`.hero-copy .sub`, 2026-12-11 캡틴 지시로 복원): "기업 현장에 필요한 다섯 영역을 아우르는 실무 중심의 경영지도를 제공합니다. 기업의 현황을 먼저 진단하고, 인증·조달·법무·노무·자금·행정 전반의 실행과 서류를 체계적으로 정리해 드립니다." — 같은 날 오전에 넣었던 '원문 대조·사규 직접 작성·현장 실사' 문구는 `"중앙에 소개문구는 이전이 낫네"` 지시로 되돌렸다. 업무영역 `.desc`·`.aside-note` 는 그대로 둔다.
 - 동향 이슈(`#issues`): `assets/section-industry.jpg` 를 5.5% 블루톤 워시로 깔아 분위기만 냅니다(카드·글자 가독성 유지).
 
 ## 문의
@@ -83,4 +84,4 @@
 - 이메일 rcm79@naver.com
 - 주소 전남광주통합특별시 북구 첨단연신로 45, 첨단리채비즈타워 B동 505호
 - 폼 위 안심 문구(`.form-promise`, 2026-12-11): `#form-fields` 맨 앞의 `ul` 4항목 — 1차 상담 무료 · 비밀 유지 · 원치 않는 영업 연락 없음 · 영업일 기준 당일~익일 회신. 항목은 `white-space: nowrap` 이라 뜻이 끊기지 않고 항목 단위로만 줄바꿈된다(1440 한 줄 / 390 두 줄). 접수 화면으로 넘어가면 `#form-fields` 와 함께 숨는다.
-- 검증: `python3 tools/verify_v3.py` — 히어로 하단 바·안심 문구·실무 차별점 문구를 1440·390에서 확인하고, 콘솔 에러·4xx/5xx·가로 넘침, 폼 제출 흐름(전송은 가로채 가짜 성공)까지 점검하며 `downloads/ikbiz-hero-v3.png`·`ikbiz-contact-v3.png`·`ikbiz-hero-mobile-v3.png`·`ikbiz-contact-mobile-v3.png` 를 남긴다.
+- 검증: `python3 tools/verify_v3.py` — 히어로 하단 바·안심 문구·히어로 보조문구(복원본)를 1440·390에서 확인하고, 콘솔 에러·4xx/5xx·가로 넘침, 폼 제출 흐름(전송은 가로채 가짜 성공)까지 점검하며 `downloads/ikbiz-hero-v3.png`·`ikbiz-contact-v3.png`·`ikbiz-hero-mobile-v3.png`·`ikbiz-contact-mobile-v3.png` 를 남긴다.
