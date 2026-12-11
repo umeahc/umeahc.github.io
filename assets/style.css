@@ -2236,7 +2236,7 @@ button {
   position: relative;
   margin: 0;
   width: min(320px, 76vw);
-  aspect-ratio: 760 / 832;
+  aspect-ratio: 1 / 1;
   border-radius: 14px;
   overflow: hidden;
   cursor: pointer;
@@ -2265,7 +2265,7 @@ button {
   inset: 0;
   border-radius: inherit;
   pointer-events: none;
-  background: radial-gradient(118% 92% at 50% 42%, rgba(6, 18, 36, 0) 58%, rgba(6, 18, 36, .34) 100%);
+  background: radial-gradient(118% 92% at 50% 46%, rgba(0, 39, 84, 0) 62%, rgba(0, 30, 66, .34) 100%);
 }
 
 .egg-art {
