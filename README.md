@@ -46,6 +46,7 @@
   - 프로필 모뉴그램·푸터: `logo-symbol-white.svg`(어두운 바탕 위 흰 심볼).
   - 파비콘·터치 아이콘·공유 카드: 컬러 심볼.
 - 헤더 로고 높이는 상호 2줄 높이(`--brand-size × 1.62 + 3px`)에 맞추고, 영문 `CERTIFIED MANAGEMENT CONSULTANT` 는 `inline-flex` + `justify-content: space-between` 으로 세 단어를 양끝에 붙여 한글 상호의 좌우 끝선과 정확히 일치시킵니다(폰트 추적값 추정에 의존하지 않음).
+- 푸터 브랜드(`.site-foot .foot-brand`) 조판: 상호는 16px·밝기 `.92`로 주연, 영문은 4.8px·자간 `.06em`·단어간격 `.18em`으로 줄여 **글자 폭이 상호 폭 안쪽(≈98%)에 들어오게** 맞춥니다. 영문이 상호보다 넓게 퍼지면 균형이 깨져 보이므로, 상호·영문 문구나 폰트를 바꾸면 `python3 tools/verify_foot_balance.py` 로 `nameW`·`engW` 비율(0.94~1.00)과 로고 타일(30px) 세로 정렬을 다시 확인합니다.
 
 ## 공유 카드 (og.jpg)
 
