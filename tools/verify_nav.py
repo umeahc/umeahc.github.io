@@ -155,13 +155,10 @@ with sync_playwright() as p:
                 check(len(active) == 1 and active[0]["label"] == expect, f"레일 {target} 구간 활성 = {active}", name)
                 check(bool(active) and active[0].get("current") == "true", f"레일 {target} 구간 aria-current 없음", name)
                 if name == "desktop" and target == "#research":
-                    shot = os.path.join(OUT, "ikbiz-rail-desktop.png")
+                    shot = os.path.join(OUT, "ikbiz-rail-1440-research.png")
                     os.makedirs(OUT, exist_ok=True)
                     page.screenshot(path=shot)
-                    info["railShot"] = shot
-                    rail_only = os.path.join(OUT, "ikbiz-rail-desktop-dots.png")
-                    page.locator("nav.rail").screenshot(path=rail_only)
-                    info["railDotsShot"] = rail_only
+                    info["railShot1440"] = shot
         else:
             info["railNote"] = f"레일 숨김(display:{info['railDisplay']}) — 1340px 이상에서만 표시"
 
@@ -174,8 +171,9 @@ with sync_playwright() as p:
         os.makedirs(OUT, exist_ok=True)
         if name in ("desktop", "mobile"):
             shot = os.path.join(OUT, f"ikbiz-nav-{name}.png")
+            page.mouse.move(4, 4)
             page.evaluate("window.scrollTo(0,0)")
-            page.wait_for_timeout(700)
+            page.wait_for_timeout(900)
             page.screenshot(path=shot)
             info["headerShot"] = shot
             crop = os.path.join(OUT, f"ikbiz-nav-{name}-crop.png")
@@ -184,6 +182,43 @@ with sync_playwright() as p:
 
         report[name] = info
         ctx.close()
+
+    # 레일 컷은 라벨이 함께 보이는 1520px(≥1500px)에서 남긴다 — 활성 항목 이름이 그림에 남도록
+    ctx = browser.new_context(viewport={"width": 1520, "height": 900}, device_scale_factor=2)
+    page = ctx.new_page()
+    page.goto(URL, wait_until="load", timeout=60000)
+    page.wait_for_timeout(1800)
+    rail = {}
+    for target, expect in [("#research", "수행 사례"), ("#about", "회사소개")]:
+        page.evaluate("window.scrollTo(0,0)")
+        page.wait_for_timeout(400)
+        page.evaluate(
+            """(id) => { const el = document.getElementById(id);
+                 window.scrollTo(0, el.getBoundingClientRect().top + window.scrollY - 96); }""",
+            target.strip("#"),
+        )
+        page.wait_for_timeout(2000)
+        active = page.evaluate(
+            """() => [...document.querySelectorAll('nav.rail a.is-active')].map(a => ({
+                label: a.querySelector('.rail-label').textContent.trim(),
+                current: a.getAttribute('aria-current'),
+                labelOpacity: getComputedStyle(a.querySelector('.rail-label')).opacity
+            }))"""
+        )
+        rail[target] = active
+        check(len(active) == 1 and active[0]["label"] == expect, f"1520 레일 {target} 활성 = {active}", "1520")
+        check(bool(active) and active[0].get("current") == "true", f"1520 레일 {target} aria-current 없음", "1520")
+        check(bool(active) and float(active[0]["labelOpacity"]) > 0.9, f"1520 레일 {target} 라벨이 드러나지 않음", "1520")
+        shot = os.path.join(OUT, "ikbiz-rail-desktop.png" if target == "#research" else "ikbiz-rail-desktop-about.png")
+        page.screenshot(path=shot)
+        rail[target + "_shot"] = shot
+        dots = os.path.join(OUT, "ikbiz-rail-desktop-dots.png" if target == "#research" else "ikbiz-rail-desktop-about-dots.png")
+        page.locator("nav.rail").screenshot(path=dots)
+        rail[target + "_dots"] = dots
+    rail["overflowX"] = page.evaluate("document.documentElement.scrollWidth - innerWidth")
+    check(rail["overflowX"] == 0, f"1520 가로 넘침 {rail['overflowX']}px", "1520")
+    report["rail1520"] = rail
+    ctx.close()
     browser.close()
 
 report["failures"] = failures

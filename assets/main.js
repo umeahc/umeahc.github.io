@@ -523,6 +523,12 @@
     e.preventDefault();
 
     var offset = hash === "#top" ? 0 : (head.offsetHeight || 68) + 14;
+    if (hash !== "#top") {
+      // CSS scroll-margin-top 이 더 넉넉하면 그 값을 따른다(회사소개 #about 처럼
+      // 섹션 머리 여백 없이 시작하는 블록은 착지 위치를 따로 잡아 둔다)
+      var margin = parseFloat(window.getComputedStyle(target).scrollMarginTop);
+      if (margin && margin > offset) offset = margin;
+    }
     var y = Math.max(0, target.getBoundingClientRect().top + (window.pageYOffset || doc.scrollTop) - offset);
 
     scrollToY(y);

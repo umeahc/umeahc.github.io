@@ -91,8 +91,14 @@ html {
   scroll-behavior: smooth;
 }
 
-section[id], main[id], #about { scroll-margin-top: 96px; }
-@media (max-width: 820px) { section[id], main[id], #about { scroll-margin-top: 104px; } }
+section[id], main[id] { scroll-margin-top: 96px; }
+/* 회사소개(#about)는 section 머리 여백 없이 프로필 블록에서 바로 시작하므로
+   다른 섹션과 같은 시원한 착지감을 주려고 오프셋을 더 준다 */
+#about { scroll-margin-top: 128px; }
+@media (max-width: 820px) {
+  section[id], main[id] { scroll-margin-top: 104px; }
+  #about { scroll-margin-top: 132px; }
+}
 
 body {
   margin: 0;
