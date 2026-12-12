@@ -506,6 +506,35 @@
     doc.style.scrollBehavior = "";
   }
 
+  // 착지 오프셋: 헤더 높이 + 여유. CSS scroll-margin-top 이 더 넉넉하면 그 값을 따른다
+  // (회사소개 #about 처럼 섹션 머리 여백 없이 시작하는 블록은 착지 위치를 따로 잡아 둔다).
+  function anchorOffset(target, hash) {
+    if (hash === "#top") return 0;
+    var offset = (head.offsetHeight || 68) + 14;
+    var margin = parseFloat(window.getComputedStyle(target).scrollMarginTop);
+    if (margin && margin > offset) offset = margin;
+    return offset;
+  }
+
+  // 주소에 #앵커를 달고 바로 들어온 경우, 폰트·이미지가 놓이기 전에 브라우저가 먼저 스크롤해
+  // 제목이 헤더에 붙거나 가린다. 레이아웃이 자리 잡은 뒤 같은 오프셋으로 한 번 더 맞춘다.
+  function snapToHash() {
+    var hash = window.location.hash;
+    if (!hash || hash.length < 2 || hash === "#top") return;
+    var target = document.getElementById(hash.slice(1));
+    if (!target) return;
+    var y = Math.max(0, target.getBoundingClientRect().top + (window.pageYOffset || doc.scrollTop) - anchorOffset(target, hash));
+    var prev = doc.style.scrollBehavior;
+    doc.style.scrollBehavior = "auto";
+    window.scrollTo(0, y);
+    doc.style.scrollBehavior = prev;
+  }
+
+  window.addEventListener("load", function () { window.setTimeout(snapToHash, 80); });
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(function () { window.setTimeout(snapToHash, 80); });
+  }
+
   ["wheel", "touchstart"].forEach(function (evt) {
     window.addEventListener(evt, stopScroll, { passive: true });
   });
@@ -522,13 +551,7 @@
 
     e.preventDefault();
 
-    var offset = hash === "#top" ? 0 : (head.offsetHeight || 68) + 14;
-    if (hash !== "#top") {
-      // CSS scroll-margin-top 이 더 넉넉하면 그 값을 따른다(회사소개 #about 처럼
-      // 섹션 머리 여백 없이 시작하는 블록은 착지 위치를 따로 잡아 둔다)
-      var margin = parseFloat(window.getComputedStyle(target).scrollMarginTop);
-      if (margin && margin > offset) offset = margin;
-    }
+    var offset = anchorOffset(target, hash);
     var y = Math.max(0, target.getBoundingClientRect().top + (window.pageYOffset || doc.scrollTop) - offset);
 
     scrollToY(y);
