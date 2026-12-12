@@ -84,6 +84,15 @@
 - **01번 벤처 카드(2026-12-12 캡틴 지시)**: `"회사 자체적으로 진행했다가 탈락해서 나한테 의뢰가 온 것이었어… 재심사 진행해 확인 받은 케이스니까 그렇게 반영"`. 제목은 `자체 신청 탈락 후 재심사로 통과한 벤처 확인`, 본문은 **기업이 스스로 1차 신청 → 탈락 → 의뢰 접수 → 특허 4건·성능인증 근거로 재구조화 → 재심사 통과** 순서로 적습니다. 주체를 밝히지 않으면 당사가 진행해 1차 탈락시킨 것처럼 읽히므로 `회사 자체적으로`를 빼지 않습니다.
 - 검증: `python3 tools/verify_cases.py` — 1440·1024·390에서 카드 10장의 제목/본문 높이·줄 수·넘침과 01번 문구 일치, 콘솔 에러 0을 확인하고 `downloads/ikbiz-case01-{desktop,laptop,mobile}.png` 를 남깁니다. 카드 문구를 고친 뒤 돌립니다.
 
+## 본문 줄바꿈 — 줄 끝 여백 (2026-12-13)
+
+- 계기: 2026-12-13 00:06 캡틴 `"이와 하는 김에 사례 포함 모든 글들에 줄 길이를 보기 좋게 정리하자 어떤 줄은 여백이 너무 많아 보기가 그러네"`.
+- 원인: `body` 의 `word-break: keep-all` 은 제목·라벨에서 단어가 쪼개지지 않게 하는 값이지만, 여러 줄로 흐르는 한국어 본문에서는 긴 어절(`기술사업계획서를`, `재구조화해`, `중소벤처기업유통원·창업진흥원·KISA·TIPA`)이 통째로 다음 줄로 넘어가 줄 끝에 큰 빈 여백을 남겼다.
+- 처방: `body` 의 `keep-all` 은 그대로 두고 **긴 본문 문단·목록에만** `word-break: normal; overflow-wrap: break-word` 를 준다(`assets/style.css` 의 「본문 줄바꿈」 블록). 대상은 `.modal-body p·li·.tip·.quote`(업무영역 `.svc-panel-body` 포함), `.case-item p`, `.profile-copy p`, `.cred li span`, `.sec-head .desc`, `.aside-note`, `.brief-note`, `.brief-card .one-line`, `.contact .lead`. 제목·라벨·버튼·칩·네비·`.hero .sub` 는 `keep-all` 유지 — 단어가 쪼개지면 더 어색하다. `text-align` 은 `left` 그대로(justify 는 자간 구멍이 생긴다).
+- 효과(줄 끝 여백 = 내용 상자 오른쪽 끝 − 그 줄 오른쪽 끝, 마지막 줄 제외 / 1440): 수행 사례 평균 21.9 → 6.2px(최악 82.8 → 13.8px), 회사소개 본문 36.8 → 7.1px(63.2 → 11.2px), 섹션 소개문 28.3 → 10.5px(74.0 → 15.6px), 칼럼 모달 본문 24.7 → 6.9px. 모바일 390에서도 수행 사례 29.6 → 6.5px. 카드 높이는 1440 294px·1024 311px·390 354px 로 10장 모두 동일(줄 수 변화 없음).
+- 남은 여백: 모바일 회사소개 첫 문단의 `·KISA·TIPA` 처럼 `·` 로 이은 영문 목록은 한 덩어리로 다음 줄로 넘어가 한 줄만 42.7px 남는다(영문 단어를 쪼개지 않으려는 의도). 히어로 소개문 `.hero .sub` 도 `keep-all` 이라 한 줄에 42.8px(1440) 남는다.
+- 검증: `python3 tools/verify_typography.py` — 본문 블록별 줄 수·줄 끝 여백(평균·최악)을 1440·390에서 재고 `downloads/ikbiz-typography-{태그}.json` 에 남긴다. 전후 그림은 `python3 tools/shot_type_compare.py`(`VERIFY_TAG=before|after`) — `downloads/ikbiz-{case01,services,about,column-modal}-{태그}-{desktop,mobile}.png`. CSS 캐시버스터는 `v20261213v26`.
+
 ## 배경
 
 - 히어로·문의 섹션: 사진 없이 딥블루 그라데이션 + 은은한 그리드.
