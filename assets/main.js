@@ -608,6 +608,7 @@
     modal.removeAttribute("hidden");
     void modal.offsetWidth;           // restart the entry animations
     modal.setAttribute("open", "");
+    panel.scrollTop = 0;              // 닫힌 동안 브라우저가 되살리는 직전 글의 스크롤 위치를 지운다
     lockScroll();
   }
 
