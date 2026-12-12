@@ -88,10 +88,22 @@
 
 - 계기: 2026-12-13 00:06 캡틴 `"이와 하는 김에 사례 포함 모든 글들에 줄 길이를 보기 좋게 정리하자 어떤 줄은 여백이 너무 많아 보기가 그러네"`.
 - 원인: `body` 의 `word-break: keep-all` 은 제목·라벨에서 단어가 쪼개지지 않게 하는 값이지만, 여러 줄로 흐르는 한국어 본문에서는 긴 어절(`기술사업계획서를`, `재구조화해`, `중소벤처기업유통원·창업진흥원·KISA·TIPA`)이 통째로 다음 줄로 넘어가 줄 끝에 큰 빈 여백을 남겼다.
-- 처방: `body` 의 `keep-all` 은 그대로 두고 **긴 본문 문단·목록에만** `word-break: normal; overflow-wrap: break-word` 를 준다(`assets/style.css` 의 「본문 줄바꿈」 블록). 대상은 `.modal-body p·li·.tip·.quote`(업무영역 `.svc-panel-body` 포함), `.case-item p`, `.profile-copy p`, `.cred li span`, `.sec-head .desc`, `.aside-note`, `.brief-note`, `.brief-card .one-line`, `.contact .lead`. 제목·라벨·버튼·칩·네비·`.hero .sub` 는 `keep-all` 유지 — 단어가 쪼개지면 더 어색하다. `text-align` 은 `left` 그대로(justify 는 자간 구멍이 생긴다).
+- 처방: `body` 의 `keep-all` 은 그대로 두고 **긴 본문 문단·목록에만** `word-break: normal; overflow-wrap: break-word` 를 준다(`assets/style.css` 의 「본문 줄바꿈」 블록). 대상은 `.modal-body p·li·.tip·.quote`(업무영역 `.svc-panel-body` 포함), `.case-item p`, `.profile-copy p`, `.cred li span`, `.sec-head .desc`, `.aside-note`, `.brief-note`, `.brief-card .one-line`, `.contact .lead`. 제목·라벨·버튼·칩·네비·`.hero .sub` 는 `keep-all` 유지 — 단어가 쪼개지면 더 어색하다. (정렬은 이날 `left` 였고, 같은 날 밤 캡틴 지시로 `justify` 로 바뀐다 — 아래 「본문 양끝 정렬」.)
 - 효과(줄 끝 여백 = 내용 상자 오른쪽 끝 − 그 줄 오른쪽 끝, 마지막 줄 제외 / 1440): 수행 사례 평균 21.9 → 6.2px(최악 82.8 → 13.8px), 회사소개 본문 36.8 → 7.1px(63.2 → 11.2px), 섹션 소개문 28.3 → 10.5px(74.0 → 15.6px), 칼럼 모달 본문 24.7 → 6.9px. 모바일 390에서도 수행 사례 29.6 → 6.5px. 카드 높이는 1440 294px·1024 311px·390 354px 로 10장 모두 동일(줄 수 변화 없음).
-- 남은 여백: 모바일 회사소개 첫 문단의 `·KISA·TIPA` 처럼 `·` 로 이은 영문 목록은 한 덩어리로 다음 줄로 넘어가 한 줄만 42.7px 남는다(영문 단어를 쪼개지 않으려는 의도). 히어로 소개문 `.hero .sub` 도 `keep-all` 이라 한 줄에 42.8px(1440) 남는다.
-- 검증: `python3 tools/verify_typography.py` — 본문 블록별 줄 수·줄 끝 여백(평균·최악)을 1440·390에서 재고 `downloads/ikbiz-typography-{태그}.json` 에 남긴다. 전후 그림은 `python3 tools/shot_type_compare.py`(`VERIFY_TAG=before|after`) — `downloads/ikbiz-{case01,services,about,column-modal}-{태그}-{desktop,mobile}.png`. CSS 캐시버스터는 `v20261213v26`.
+- 남은 여백: 모바일 회사소개 첫 문단의 `·KISA·TIPA` 처럼 `·` 로 이은 영문 목록은 한 덩어리로 다음 줄로 넘어가 한 줄만 42.7px 남는다(영문 단어를 쪼개지 않으려는 의도 — 같은 날 밤 justify 적용 때 `<wbr>` 로 8.3px까지 줄였다). 히어로 소개문 `.hero .sub` 는 `keep-all` 이라 한 줄에 42.8px(1440) 남는다.
+- 검증: `python3 tools/verify_typography.py` — 본문 블록별 줄 수·줄 끝 여백(평균·최악)을 1440·390에서 재고 `downloads/ikbiz-typography-{태그}.json` 에 남긴다. 전후 그림은 `python3 tools/shot_type_compare.py`(`VERIFY_TAG=before|after`) — `downloads/ikbiz-{case01,services,about,column-modal}-{태그}-{desktop,mobile}.png`.
+
+## 본문 양끝 정렬 — justify (2026-12-13)
+
+- 계기: 2026-12-13 00:29 캡틴 `"이왕이면 모든 줄의 길이를 위아래 모두 맞춰줬음 좋겠네"` — 줄 끝 여백을 줄인 것으로는 부족하고, 마지막 줄을 뺀 모든 줄의 오른쪽 끝이 내용 상자 끝에 딱 맞아야 한다.
+- 처방: 「본문 줄바꿈」 블록 바로 아래에 `text-align: justify` 블록을 따로 둔다(`assets/style.css`). 대상은 여러 줄로 흐르는 본문만 — `.modal-body p·li·.tip·.quote`(업무영역 `.svc-panel-body` 포함), `.case-item p`, `.profile-copy p`, `.sec-head .desc`, `.aside-note`, `.contact .lead`. 1줄짜리 라벨·인라인(`.cred li span`, `.brief-card .one-line`)은 제외. 마지막 줄은 `text-align-last` 기본값(`auto`=start)이라 왼쪽 정렬로 남는다.
+- 효과: 1440·390 모두 본문 블록의 마지막 줄을 뺀 모든 줄의 줄 끝 여백이 **0.0px**(전수 측정). 줄바꿈 위치·줄 수는 그대로라 카드 높이(1440 294px·1024 311px·390 354px)도 변하지 않았다. 한글 `word-break: normal` 조판이라 늘어난 폭은 글자 사이에 고르게 분배되고, 한 줄에서 가장 크게 늘어난 경우도 0.02~0.05em 수준이다.
+- 모바일 첫 문단의 `한국중소벤처기업유통원·창업진흥원·KISA·TIPA` 는 `·` 로 이은 영문 목록이 한 덩어리로 넘어가 한 줄이 42.7px 비었다. `·` 뒤에 `<wbr>` 을 넣어 목록 안에서 끊기게 했고, 그 줄의 여백은 8.3px(0.02em)로 줄었다(줄 수 6줄 그대로). `<wbr>` 은 글자를 더하지 않아 본문 텍스트·폰트 서브셋에는 영향이 없다.
+- 검증: `python3 tools/verify_typography.py`(줄 끝 여백 0 확인) + `verify_cases`·`verify_nav`·`verify_v3`·`verify_contact`·`verify_footer`. CSS 캐시버스터 `v20261213v27`.
+
+## 칼럼 섹션 문구 (2026-12-13)
+
+- `brief-count` 에서 `· 매주 일요일 한 편씩 올립니다` 를 빼고 `전체 N편` 만 남긴다(캡틴 `"매주 일요일 1편씩 올립니다도 삭제하자"`). 아카이브 상단 `archive-note`(`assets/main.js`)도 같은 문구를 빼고 `"제도와 기준은 공고 시점에 따라 달라지므로, 실제 적용 전에는 공고문과 규정 원문을 다시 확인합니다."` 만 남긴다. main.js 캐시버스터 `v20261213v17`.
 
 ## 배경
 

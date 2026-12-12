@@ -709,7 +709,7 @@
 
     var note = document.createElement("p");
     note.className = "archive-note";
-    note.textContent = "매주 일요일 한 편씩 올립니다. 제도와 기준은 공고 시점에 따라 달라지므로, 실제 적용 전에는 공고문과 규정 원문을 다시 확인합니다.";
+    note.textContent = "제도와 기준은 공고 시점에 따라 달라지므로, 실제 적용 전에는 공고문과 규정 원문을 다시 확인합니다.";
     frag.appendChild(note);
 
     return frag;

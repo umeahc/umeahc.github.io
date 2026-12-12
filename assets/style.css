@@ -148,9 +148,12 @@ h1, h2, h3, h4 {
    줄바꿈을 허용한다(2026-12-13 캡틴 지시 "사례 포함 모든 글들에 줄 길이를
    보기 좋게 정리하자"). keep-all 로는 긴 어절이 통째로 다음 줄로 넘어가
    줄 끝에 큰 빈 여백이 남았다 — 1440에서 수행 사례 82.8px, 회사소개 63.2px,
-   섹션 소개문 74.0px. text-align 은 left 그대로 둔다(justify 는 자간 구멍이
-   생긴다). 긴 영문·URL 은 break-word 로만 끊고, 어절 중간 줄바꿈은 한국어
-   본문에서 자연스러운 신문 조판 방식이다. */
+   섹션 소개문 74.0px. 긴 영문·URL 은 break-word 로만 끊고, 어절 중간
+   줄바꿈은 한국어 본문에서 자연스러운 신문 조판 방식이다.
+   2026-12-13 캡틴 추가 지시 "이왕이면 모든 줄의 길이를 위아래 모두 맞춰줬음
+   좋겠네" — 아래 본문 문단·목록에 text-align: justify 를 얹어 마지막 줄을
+   뺀 모든 줄의 오른쪽 끝을 내용 상자 끝에 맞춘다. 줄 수는 바뀌지 않으므로
+   카드 높이·줄바꿈 위치는 그대로다. */
 .modal-body p,
 .modal-body li,
 .modal-body .tip,
@@ -167,6 +170,23 @@ h1, h2, h3, h4 {
 .contact .lead {
   word-break: normal;
   overflow-wrap: break-word;
+}
+
+/* ── 본문 양끝 정렬 ──────────────────────────────────────────────────────
+   여러 줄로 흐르는 본문만 justify 한다. 마지막 줄은 text-align-last 기본값
+   (auto = start)이라 왼쪽 정렬로 남는다. 1줄짜리 라벨·인라인(자격 목록
+   .cred li span, 브리핑 카드 한 줄 설명 .brief-card .one-line)은 제외 —
+   늘려도 얻을 게 없고 짧은 한 줄이 늘어나면 오히려 어색하다. */
+.modal-body p,
+.modal-body li,
+.modal-body .tip,
+.modal-body .quote,
+.case-item p,
+.profile-copy p,
+.sec-head .desc,
+.aside-note,
+.contact .lead {
+  text-align: justify;
 }
 
 /* 본문 안의 짧은 라벨(항목명·tip 제목)은 단어가 쪼개지지 않게 다시 keep-all */
