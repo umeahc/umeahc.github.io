@@ -896,81 +896,154 @@ button {
   .sec-head .desc { justify-self: start; padding-bottom: 0; }
 }
 
-/* ── services — five tabs on a sky-blue track, one detail card below ─────
-   the bar is a pill trough (sky-blue gradient + inner top light) and each tab
-   is a raised button: soft shadow underneath, 1px lift on hover, deeper lift
-   with a navy gradient when selected. */
+/* ── services — five tabs on a minimal baseline, one detail card below ──
+   C안: the pill trough is gone; the five tabs sit on one thin hairline and
+   each carries its own pastel number badge and a matching accent bar that
+   fills under the cursor and stays filled on the selected tab. */
 
 .svc-tabs {
   display: flex;
   align-items: center;
-  gap: 10px;
-  margin: 4px 0 0;
-  padding: 9px;
+  gap: clamp(10px, 3vw, 40px);
+  margin: 16px 0 0;
+  padding: 0;
   overflow: visible;
-  border: 1px solid #DCE9F6;
-  border-radius: 999px;
-  background: linear-gradient(180deg, #F4F9FE 0%, #EAF2FA 100%);
-  box-shadow: inset 0 1px 0 #FFFFFF, 0 14px 30px -26px rgba(10, 35, 66, .55);
+  border: 0;
+  border-bottom: 1px solid #E5EDF6;
+  border-radius: 0;
+  background: none;
+  box-shadow: none;
 }
 
 .svc-tab {
+  position: relative;
   flex: 1 1 0;
   min-width: 0;
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 10px;
-  padding: 15px 20px 14px;
-  border: 1px solid #BDD4EC;
-  border-radius: 999px;
-  background: #EDF4FC;
-  color: #12325C;
+  gap: 11px;
+  padding: 8px 6px 15px;
+  border: 0;
+  border-radius: 0;
+  background: none;
+  color: #475569;
   font-family: var(--display);
-  font-size: 15px;
+  font-size: 16.5px;
   font-weight: 700;
-  letter-spacing: -0.02em;
+  letter-spacing: -0.024em;
   line-height: 1.2;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
-  box-shadow: 0 2px 0 #C6DAEF, 0 12px 20px -16px rgba(10, 35, 66, .55);
-  transition: color .3s var(--ease-out), background-color .35s var(--ease-out),
-              border-color .35s var(--ease-out), box-shadow .35s var(--ease-out),
-              transform .35s var(--ease-out);
+  box-shadow: none;
+  transition: color .3s var(--ease-out);
+}
+
+/* the accent bar: hidden at rest, fills from the centre on hover,
+   full width on the selected tab */
+
+.svc-tab::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: -1px;
+  height: 3px;
+  border-radius: 3px 3px 0 0;
+  background: var(--tab-accent, #2B6CB0);
+  transform: scaleX(0);
+  transform-origin: center;
+  opacity: 0;
+  transition: transform .28s cubic-bezier(.22, 1, .36, 1), opacity .25s;
 }
 
 .svc-tab-label {
   overflow: hidden;
   text-overflow: ellipsis;
+  transition: color .3s var(--ease-out), transform .3s var(--ease-out);
 }
 
+/* the pastel number badge — one colour pair per area */
+
 .svc-tab-num {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 38px;
+  height: 27px;
+  padding: 0 11px;
+  border-radius: 999px;
+  background: var(--num-bg, #DCEBFC);
+  color: var(--num-fg, #1B5AA0);
   font-family: var(--latin);
-  font-size: 10.5px;
-  font-weight: 600;
-  letter-spacing: .16em;
-  color: #3E7DB5;
-  transition: color .3s var(--ease-out);
+  font-size: 11.5px;
+  font-weight: 700;
+  letter-spacing: .1em;
+  line-height: 1;
+  transition: background-color .28s var(--ease-out), color .28s var(--ease-out),
+              transform .3s var(--ease-out);
 }
+
+#svc-tab-1 { --tab-accent: #2B6CB0; --num-bg: #DCEBFC; --num-fg: #1B5AA0; --num-bg-on: #C3DDFB; --num-fg-on: #0D3B75; }
+#svc-tab-2 { --tab-accent: #1F7A65; --num-bg: #D8F1E8; --num-fg: #166552; --num-bg-on: #BAE6D7; --num-fg-on: #0D4A3B; }
+#svc-tab-3 { --tab-accent: #5E46B2; --num-bg: #E7E1FA; --num-fg: #4E3A96; --num-bg-on: #D5CAF7; --num-fg-on: #342373; }
+#svc-tab-4 { --tab-accent: #C26624; --num-bg: #FCE6D4; --num-fg: #984B14; --num-bg-on: #F9D3B4; --num-fg-on: #733408; }
+#svc-tab-5 { --tab-accent: #A84270; --num-bg: #F6DFEA; --num-fg: #8A2E57; --num-bg-on: #EFC6DA; --num-fg-on: #681C3E; }
+
+/* cursor motion: the bar rises part way, the badge swells a touch,
+   the label lifts and its colour deepens */
 
 .svc-tab:hover,
 .svc-tab:focus-visible {
-  background: #F8FBFF;
-  border-color: #A8C6E6;
-  transform: translateY(-2px);
-  box-shadow: 0 3px 0 #B7D0E9, 0 18px 26px -18px rgba(10, 35, 66, .6);
+  color: #0A2342;
+  background: none;
 }
+
+.svc-tab:hover::after,
+.svc-tab:focus-visible::after {
+  transform: scaleX(.65);
+  opacity: .65;
+}
+
+.svc-tab:hover .svc-tab-num,
+.svc-tab:focus-visible .svc-tab-num {
+  transform: scale(1.08) translateY(-1px);
+  background: var(--num-bg-on);
+  color: var(--num-fg-on);
+}
+
+.svc-tab:hover .svc-tab-label,
+.svc-tab:focus-visible .svc-tab-label {
+  transform: translateY(-1.5px);
+}
+
+/* selected */
 
 .svc-tab[aria-selected="true"] {
-  border-color: var(--navy);
-  background: linear-gradient(160deg, #0D2E57 0%, #0A2342 100%);
-  color: #FFFFFF;
-  transform: translateY(-2px);
-  box-shadow: 0 3px 0 #071A33, 0 24px 36px -20px rgba(10, 35, 66, .85),
-              inset 0 1px 0 rgba(255, 255, 255, .16);
+  color: #0A2342;
+  background: none;
 }
 
-.svc-tab[aria-selected="true"] .svc-tab-num { color: var(--accent-light); }
+.svc-tab[aria-selected="true"]::after {
+  transform: scaleX(1);
+  opacity: 1;
+}
+
+.svc-tab[aria-selected="true"] .svc-tab-num {
+  transform: translateY(-1px);
+  background: var(--num-bg-on);
+  color: var(--num-fg-on);
+}
+
+.svc-tab[aria-selected="true"] .svc-tab-label {
+  transform: translateY(-1.5px);
+}
+
+.svc-tab:focus-visible {
+  outline: 2px solid rgba(27, 108, 168, .45);
+  outline-offset: 4px;
+  border-radius: 8px;
+}
 
 /* the single detail card the tabs drive */
 
@@ -1041,34 +1114,35 @@ button {
 
 /* a narrower desktop/laptop still holds five equal tabs — ease the type first */
 @media (max-width: 1020px) {
-  .svc-tab { padding: 14px 16px 13px; font-size: 14px; }
+  .svc-tabs { gap: 8px; }
+  .svc-tab { gap: 9px; font-size: 15px; padding: 6px 4px 14px; }
+  .svc-tab-num { min-width: 34px; height: 25px; padding: 0 10px; font-size: 11px; }
 }
 
-/* tablets and phones: the track itself scrolls sideways, so the trough keeps
-   its padding on both ends, the buttons keep their full width and nothing is
-   clipped or pushed past the page edge */
+/* tablets and phones: the hairline scrolls sideways with the tabs, so nothing
+   is clipped or pushed past the page edge */
+
 @media (max-width: 880px) {
   .svc-tabs {
-    gap: 8px;
-    padding: 8px;
+    gap: 10px;
+    padding: 0;
     overflow-x: auto;
     overflow-y: hidden;
     scroll-snap-type: x proximity;
-    scroll-padding-inline: 8px;
+    scroll-padding-inline: 0;
     -webkit-overflow-scrolling: touch;
     overscroll-behavior-x: contain;
     scrollbar-width: none;
-    border-radius: 20px;
   }
   .svc-tabs::-webkit-scrollbar { display: none; }
   .svc-tab {
-    flex: 1 0 auto;
+    flex: 0 0 auto;
     gap: 8px;
-    padding: 12px 17px 11px;
-    font-size: 13.5px;
+    padding: 6px 4px 13px;
+    font-size: 14.5px;
     scroll-snap-align: start;
   }
-  .svc-tab-num { font-size: 9.5px; letter-spacing: .12em; }
+  .svc-tab-num { min-width: 32px; height: 24px; padding: 0 9px; font-size: 11px; letter-spacing: .08em; }
 }
 
 @media (max-width: 720px) {
