@@ -922,21 +922,21 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  gap: 11px;
-  padding: 8px 6px 15px;
+  gap: 10px;
+  padding: 9px 10px 14px;
   border: 0;
-  border-radius: 0;
+  border-radius: 12px 12px 0 0;
   background: none;
-  color: #475569;
+  color: #64748B;
   font-family: var(--display);
-  font-size: 16.5px;
-  font-weight: 700;
-  letter-spacing: -0.024em;
+  font-size: 15px;
+  font-weight: 500;
+  letter-spacing: -0.015em;
   line-height: 1.2;
   white-space: nowrap;
   -webkit-tap-highlight-color: transparent;
   box-shadow: none;
-  transition: color .3s var(--ease-out);
+  transition: color .3s var(--ease-out), background-color .3s var(--ease-out);
 }
 
 /* the accent bar: hidden at rest, fills from the centre on hover,
@@ -948,9 +948,9 @@ button {
   left: 0;
   right: 0;
   bottom: -1px;
-  height: 3px;
-  border-radius: 3px 3px 0 0;
-  background: var(--tab-accent, #2B6CB0);
+  height: 2px;
+  border-radius: 2px 2px 0 0;
+  background: var(--svc-bar, #2B6CB0);
   transform: scaleX(0);
   transform-origin: center;
   opacity: 0;
@@ -969,26 +969,29 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  min-width: 38px;
-  height: 27px;
-  padding: 0 11px;
+  min-width: 32px;
+  height: 23px;
+  padding: 0 9px;
   border-radius: 999px;
-  background: var(--num-bg, #DCEBFC);
-  color: var(--num-fg, #1B5AA0);
+  background: var(--svc-bg, #DCEBFC);
+  color: var(--svc-fg, #1B5AA0);
   font-family: var(--latin);
-  font-size: 11.5px;
-  font-weight: 700;
-  letter-spacing: .1em;
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .08em;
   line-height: 1;
   transition: background-color .28s var(--ease-out), color .28s var(--ease-out),
               transform .3s var(--ease-out);
 }
 
-#svc-tab-1 { --tab-accent: #2B6CB0; --num-bg: #DCEBFC; --num-fg: #1B5AA0; --num-bg-on: #C3DDFB; --num-fg-on: #0D3B75; }
-#svc-tab-2 { --tab-accent: #1F7A65; --num-bg: #D8F1E8; --num-fg: #166552; --num-bg-on: #BAE6D7; --num-fg-on: #0D4A3B; }
-#svc-tab-3 { --tab-accent: #5E46B2; --num-bg: #E7E1FA; --num-fg: #4E3A96; --num-bg-on: #D5CAF7; --num-fg-on: #342373; }
-#svc-tab-4 { --tab-accent: #C26624; --num-bg: #FCE6D4; --num-fg: #984B14; --num-bg-on: #F9D3B4; --num-fg-on: #733408; }
-#svc-tab-5 { --tab-accent: #A84270; --num-bg: #F6DFEA; --num-fg: #8A2E57; --num-bg-on: #EFC6DA; --num-fg-on: #681C3E; }
+/* one pastel palette per area, carried by the tab and by the card below it,
+   so the selected tab and its detail card read as the same piece */
+
+#svc-tab-1, .svc-panel[data-svc="1"] { --svc-bar: #2B6CB0; --svc-bg: #DCEBFC; --svc-fg: #1B5AA0; --svc-bg-on: #C3DDFB; --svc-fg-on: #0D3B75; --svc-soft: #EDF4FD; --svc-edge: #C3D9F2; }
+#svc-tab-2, .svc-panel[data-svc="2"] { --svc-bar: #1F7A65; --svc-bg: #D8F1E8; --svc-fg: #166552; --svc-bg-on: #BAE6D7; --svc-fg-on: #0D4A3B; --svc-soft: #EAF7F2; --svc-edge: #BFE4D8; }
+#svc-tab-3, .svc-panel[data-svc="3"] { --svc-bar: #5E46B2; --svc-bg: #E7E1FA; --svc-fg: #4E3A96; --svc-bg-on: #D5CAF7; --svc-fg-on: #342373; --svc-soft: #F2EEFC; --svc-edge: #D6CCF3; }
+#svc-tab-4, .svc-panel[data-svc="4"] { --svc-bar: #C26624; --svc-bg: #FCE6D4; --svc-fg: #984B14; --svc-bg-on: #F9D3B4; --svc-fg-on: #733408; --svc-soft: #FDF2E8; --svc-edge: #F5D7BC; }
+#svc-tab-5, .svc-panel[data-svc="5"] { --svc-bar: #A84270; --svc-bg: #F6DFEA; --svc-fg: #8A2E57; --svc-bg-on: #EFC6DA; --svc-fg-on: #681C3E; --svc-soft: #FAEDF3; --svc-edge: #F0CFDD; }
 
 /* cursor motion: the bar rises part way, the badge swells a touch,
    the label lifts and its colour deepens */
@@ -996,32 +999,33 @@ button {
 .svc-tab:hover,
 .svc-tab:focus-visible {
   color: #0A2342;
-  background: none;
+  background: #F7FAFD;
 }
 
 .svc-tab:hover::after,
 .svc-tab:focus-visible::after {
-  transform: scaleX(.65);
-  opacity: .65;
+  transform: scaleX(.6);
+  opacity: .55;
 }
 
 .svc-tab:hover .svc-tab-num,
 .svc-tab:focus-visible .svc-tab-num {
-  transform: scale(1.08) translateY(-1px);
-  background: var(--num-bg-on);
-  color: var(--num-fg-on);
+  transform: scale(1.05);
+  background: var(--svc-bg-on);
+  color: var(--svc-fg-on);
 }
 
 .svc-tab:hover .svc-tab-label,
 .svc-tab:focus-visible .svc-tab-label {
-  transform: translateY(-1.5px);
+  transform: translateY(-1px);
 }
 
-/* selected */
+/* selected — a soft pastel face that opens into the card below; the weight
+   stays at 500, only the colour deepens so nothing looks heavy */
 
 .svc-tab[aria-selected="true"] {
   color: #0A2342;
-  background: none;
+  background: var(--svc-soft);
 }
 
 .svc-tab[aria-selected="true"]::after {
@@ -1030,19 +1034,19 @@ button {
 }
 
 .svc-tab[aria-selected="true"] .svc-tab-num {
-  transform: translateY(-1px);
-  background: var(--num-bg-on);
-  color: var(--num-fg-on);
+  transform: none;
+  background: var(--svc-bg-on);
+  color: var(--svc-fg-on);
 }
 
 .svc-tab[aria-selected="true"] .svc-tab-label {
-  transform: translateY(-1.5px);
+  transform: translateY(-1px);
 }
 
 .svc-tab:focus-visible {
   outline: 2px solid rgba(27, 108, 168, .45);
   outline-offset: 4px;
-  border-radius: 8px;
+  border-radius: 12px 12px 0 0;
 }
 
 /* the single detail card the tabs drive */
@@ -1050,13 +1054,33 @@ button {
 .svc-panel {
   position: relative;
   overflow-anchor: none;
-  margin-top: 20px;
+  margin-top: 16px;
   border: 1px solid var(--line);
   border-radius: 20px;
   background: var(--white);
   padding: clamp(24px, 3vw, 40px);
   scroll-margin-top: 104px;
   box-shadow: 0 40px 80px -66px rgba(10, 35, 66, .7);
+}
+
+/* the card's top hairline takes the colour of the tab it belongs to */
+
+.svc-panel::before {
+  content: "";
+  position: absolute;
+  top: 0;
+  left: 26px;
+  right: 26px;
+  height: 2.5px;
+  border-radius: 0 0 3px 3px;
+  background: linear-gradient(90deg,
+    transparent,
+    var(--svc-bar, #2B6CB0) 18%,
+    var(--svc-bar, #2B6CB0) 82%,
+    transparent);
+  opacity: .6;
+  pointer-events: none;
+  transition: background .4s var(--ease-out), opacity .4s var(--ease-out);
 }
 
 .svc-panel:focus-visible { outline: 2px solid rgba(27, 108, 168, .35); outline-offset: 3px; }
@@ -1074,15 +1098,17 @@ button {
   display: inline-flex;
   padding: 5px 11px;
   margin-bottom: 14px;
-  border: 1px solid #D3E4F4;
+  border: 1px solid var(--svc-edge, #D3E4F4);
   border-radius: 999px;
-  background: var(--accent-soft);
+  background: var(--svc-bg, var(--accent-soft));
   font-family: var(--latin);
   font-size: 10px;
   font-weight: 600;
   letter-spacing: .14em;
   text-transform: uppercase;
-  color: var(--accent-deep);
+  color: var(--svc-fg, var(--accent-deep));
+  transition: background-color .35s var(--ease-out), color .35s var(--ease-out),
+              border-color .35s var(--ease-out);
 }
 
 .svc-panel-title {
@@ -1102,6 +1128,13 @@ button {
 
 .svc-panel-body { font-size: 14.5px; }
 
+/* 소제목 포인트도 같은 영역 색을 은은하게 따른다 */
+
+.svc-panel .svc-panel-body h4 {
+  color: var(--svc-fg, var(--accent-deep));
+  transition: color .35s var(--ease-out);
+}
+
 .aside-note {
   margin-top: 26px;
   padding-top: 20px;
@@ -1115,8 +1148,8 @@ button {
 /* a narrower desktop/laptop still holds five equal tabs — ease the type first */
 @media (max-width: 1020px) {
   .svc-tabs { gap: 8px; }
-  .svc-tab { gap: 9px; font-size: 15px; padding: 6px 4px 14px; }
-  .svc-tab-num { min-width: 34px; height: 25px; padding: 0 10px; font-size: 11px; }
+  .svc-tab { gap: 9px; font-size: 14px; padding: 8px 8px 13px; }
+  .svc-tab-num { min-width: 30px; height: 22px; padding: 0 8px; font-size: 10.5px; }
 }
 
 /* tablets and phones: the hairline scrolls sideways with the tabs, so nothing
@@ -1138,11 +1171,11 @@ button {
   .svc-tab {
     flex: 0 0 auto;
     gap: 8px;
-    padding: 6px 4px 13px;
-    font-size: 14.5px;
+    padding: 8px 10px 12px;
+    font-size: 13.5px;
     scroll-snap-align: start;
   }
-  .svc-tab-num { min-width: 32px; height: 24px; padding: 0 9px; font-size: 11px; letter-spacing: .08em; }
+  .svc-tab-num { min-width: 29px; height: 21px; padding: 0 8px; font-size: 10.5px; letter-spacing: .06em; }
 }
 
 @media (max-width: 720px) {

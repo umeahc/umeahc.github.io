@@ -112,13 +112,26 @@
 
 - `brief-count` 에서 `· 매주 일요일 한 편씩 올립니다` 를 빼고 `전체 N편` 만 남긴다(캡틴 `"매주 일요일 1편씩 올립니다도 삭제하자"`). 아카이브 상단 `archive-note`(`assets/main.js`)도 같은 문구를 빼고 `"제도와 기준은 공고 시점에 따라 달라지므로, 실제 적용 전에는 공고문과 규정 원문을 다시 확인합니다."` 만 남긴다. main.js 캐시버스터 `v20261213v17`.
 
-## 업무영역 탭 — C안(미니멀 라인 + 파스텔 넘버 뱃지, 2026-12-13)
+## 업무영역 탭 — C안 슬림 폰트 + 탭↔카드 색 연동 (2026-12-13, 방향 1)
 
-- 이전의 알약 트랙(둥근 배경·테두리·그림자)을 없애고, `.svc-tabs` 는 `border-bottom: 1px solid #E5EDF6` 하단 라인 하나만 남긴다(배경·테두리·그림자·`border-radius` 0). 데스크톱은 `flex: 1 1 0` 5등분 + `gap: clamp(10px, 3vw, 40px)`, 880 이하에서는 `overflow-x: auto` 가로 스크롤(`padding-bottom: 0`, `flex: 0 0 auto`).
-- 라벨 `.svc-tab-label`: Gmarket Sans 700, 데스크톱 16.5px / 1020 이하 15px / 880 이하 14.5px. 비선택 `#475569`, 선택·호버 `#0A2342`.
-- 넘버 뱃지 `.svc-tab-num`: `min-width 38px · height 27px · padding 0 11px · 11.5px` (1020 이하 34/25/11px, 880 이하 32/24/11px). 영역별 색은 `#svc-tab-1~5` 의 커스텀 프로퍼티(`--num-bg` / `--num-fg` / `--num-bg-on` / `--num-fg-on` / `--tab-accent`)로 준다 — 01 스카이 `#DCEBFC`/`#1B5AA0`, 02 민트 `#D8F1E8`/`#166552`, 03 라벤더 `#E7E1FA`/`#4E3A96`, 04 피치 `#FCE6D4`/`#984B14`, 05 로즈 `#F6DFEA`/`#8A2E57` (선택 시 `#C3DDFB`·`#BAE6D7`·`#D5CAF7`·`#F9D3B4`·`#EFC6DA`).
-- 모션: 각 탭 `::after` 가 `height: 3px` 포인트 바로, 평소 `scaleX(0) opacity 0` → 호버 `scaleX(.65) opacity .65`(28ms 커브 `cubic-bezier(.22,1,.36,1)`), 선택 `scaleX(1) opacity 1`. 호버 시 뱃지 `scale(1.08) translateY(-1px)`, 라벨 `translateY(-1.5px)`. `prefers-reduced-motion` 에서는 전역 규칙이 전환을 끈다.
-- 확인: 배포 후 라이브 1440에서 라벨 16.5px·뱃지 5색·호버/선택 바 transform, 390에서 `overflow-x: auto`·라벨 14.5px·가로 넘침 0. 저장: `downloads/ikbiz-svc-pastel-c-desktop.png`·`ikbiz-svc-pastel-c-mobile.png`. style.css `?v=20261213v29`.
+배경: C안 배포 뒤 캡틴 `"1번으로 하되, 글 굵기나 두께를 줄이자 더 촌스럽게 느껴져"` — 두꺼운 라벨을 가볍게 빼고, 탭과 아래 카드가 같은 영역 색으로 이어지게(방향 1) 잡았다.
+
+- **라벨**: `.svc-tab` 자체가 라벨 폰트를 갖는다 — Gmarket Sans **500**(`@font-face` 500 = `GmarketSansMedium.woff2`), 데스크톱 **15px** / 1020 이하 **14px** / 880 이하 **13.5px**, `letter-spacing: -0.015em`. 비선택 `#64748B`, 선택·호버 `#0A2342` — 선택 상태에서도 웨이트는 500 그대로라 두꺼워지지 않고 색 대비로만 구분된다.
+- **넘버 뱃지**: `min-width 32px · height 23px · padding 0 9px · 11px · weight 600`(1020 이하 30/22/8px·10.5px, 880 이하 29/21/8px·10.5px).
+- **파스텔 팔레트 한 벌로 통일**: `#svc-tab-N, .svc-panel[data-svc="N"]` 가 같은 커스텀 프로퍼티를 받는다 — `--svc-bar`(액센트) `--svc-bg`/`--svc-fg`(뱃지) `--svc-bg-on`/`--svc-fg-on`(호버) `--svc-soft`(선택 탭 면) `--svc-edge`(뱃지 테두리). 01 스카이 `#2B6CB0`/`#EDF4FD`, 02 민트 `#1F7A65`/`#EAF7F2`, 03 라벤더 `#5E46B2`/`#F2EEFC`, 04 피치 `#C26624`/`#FDF2E8`, 05 로즈 `#A84270`/`#FAEDF3`.
+- **선택 탭**: `background: var(--svc-soft)` + `border-radius: 12px 12px 0 0` 로 하단 라인에 맞닿는 파스텔 면을 채운다(호버 중에도 선택 면이 유지되도록 선택 규칙을 뒤에 둔다). 하단 포인트 바는 `3px → 2px`.
+- **카드 연동**: `assets/main.js` 의 `renderService()` 가 `.svc-panel` 에 `data-svc="1"~"5"` 를 세운다(`index.html` 초기값 `data-svc="1"`). 카드 상단 `::before` 얇은 액센트 라인(`height 2.5px`, 좌우 26px 인셋, `linear-gradient` 로 양끝 페이드, `opacity .6`)·`업무영역 0N` 뱃지 배경/테두리/글자색·`.svc-panel-body h4` 소제목 색이 모두 그 영역 색을 따른다. 카드 여백은 `margin-top 20px → 16px` 로 살짝 붙였다.
+- **모션**: 호버 시 하단 2px 바 `scaleX(.6) opacity .55`, 뱃지 `scale(1.05)`, 라벨 `translateY(-1px)`, 탭 면 `#F7FAFD`. `prefers-reduced-motion` 은 전역 규칙이 끈다.
+- **검증**: `python3 tools/verify_svc_v4.py` — 1440/1000/390에서 라벨 500·크기(15/14/13.5px)·Medium 파일 사용, 선택 탭 파스텔 면, 탭 1~5 클릭 시 `data-svc`·뱃지·상단 라인 색 연동, 호버 바 `scaleX(.6)`/뱃지 `scale(1.05)`, 콘솔 에러·가로 넘침 0을 확인하고 `downloads/ikbiz-svc-v3-desktop.png`·`ikbiz-svc-v3-mobile.png` 를 남긴다. `subset_fonts.py --check`·`verify_nav.py`·`verify_typography.py` 통과. style.css `?v=20261213v30`, main.js `?v=20261213v22`.
+
+<details><summary>C안 1차(2026-12-13 오전) 기록</summary>
+
+- 이전의 알약 트랙(둥근 배경·테두리·그림자)을 없애고, `.svc-tabs` 는 `border-bottom: 1px solid #E5EDF6` 하단 라인 하나만 남긴다(배경·테두리·그림자·`border-radius` 0). 데스크톱은 `flex: 1 1 0` 5등분 + `gap: clamp(10px, 3vw, 40px)`, 880 이하에서는 `overflow-x: auto` 가로 스크롤(`flex: 0 0 auto`).
+- 라벨은 Gmarket Sans 700, 16.5 / 15 / 14.5px, 뱃지 38/27/11.5px — 두껍다는 피드백으로 위 v4에서 500·15px로 내렸다.
+- 모션: 각 탭 `::after` `height: 3px`, 호버 `scaleX(.65) opacity .65`, 선택 `scaleX(1)`.
+- 저장: `downloads/ikbiz-svc-pastel-c-desktop.png`·`ikbiz-svc-pastel-c-mobile.png`, style.css `?v=20261213v29`.
+
+</details>
 
 ## 배경
 

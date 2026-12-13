@@ -167,6 +167,8 @@
     svcBody.innerHTML = "";
     svcBody.appendChild(tpl.content.cloneNode(true));
     svcPanel.setAttribute("aria-labelledby", btn.id);
+    /* the card carries its tab's palette — style.css keys .svc-panel[data-svc] */
+    svcPanel.setAttribute("data-svc", String(i + 1));
 
     svcTabs.forEach(function (b, j) {
       b.setAttribute("aria-selected", j === i ? "true" : "false");
