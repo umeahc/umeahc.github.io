@@ -23,7 +23,7 @@
   font-style: normal;
   font-weight: 500;
   font-display: block;
-  src: url("fonts/GmarketSansMedium.woff2?v=20261210v10") format("woff2");
+  src: url("fonts/GmarketSansMedium.woff2?v=20261213v1") format("woff2");
 }
 
 @font-face {
@@ -31,7 +31,7 @@
   font-style: normal;
   font-weight: 700;
   font-display: block;
-  src: url("fonts/GmarketSansBold.woff2?v=20261210v10") format("woff2");
+  src: url("fonts/GmarketSansBold.woff2?v=20261213v1") format("woff2");
 }
 
 @font-face {
@@ -39,7 +39,7 @@
   font-style: normal;
   font-weight: 800;
   font-display: block;
-  src: url("fonts/GmarketSansBold.woff2?v=20261210v10") format("woff2");
+  src: url("fonts/GmarketSansBold.woff2?v=20261213v1") format("woff2");
 }
 
 :root {
