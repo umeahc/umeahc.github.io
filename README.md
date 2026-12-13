@@ -112,6 +112,14 @@
 
 - `brief-count` 에서 `· 매주 일요일 한 편씩 올립니다` 를 빼고 `전체 N편` 만 남긴다(캡틴 `"매주 일요일 1편씩 올립니다도 삭제하자"`). 아카이브 상단 `archive-note`(`assets/main.js`)도 같은 문구를 빼고 `"제도와 기준은 공고 시점에 따라 달라지므로, 실제 적용 전에는 공고문과 규정 원문을 다시 확인합니다."` 만 남긴다. main.js 캐시버스터 `v20261213v17`.
 
+## 업무영역 탭 — C안(미니멀 라인 + 파스텔 넘버 뱃지, 2026-12-13)
+
+- 이전의 알약 트랙(둥근 배경·테두리·그림자)을 없애고, `.svc-tabs` 는 `border-bottom: 1px solid #E5EDF6` 하단 라인 하나만 남긴다(배경·테두리·그림자·`border-radius` 0). 데스크톱은 `flex: 1 1 0` 5등분 + `gap: clamp(10px, 3vw, 40px)`, 880 이하에서는 `overflow-x: auto` 가로 스크롤(`padding-bottom: 0`, `flex: 0 0 auto`).
+- 라벨 `.svc-tab-label`: Gmarket Sans 700, 데스크톱 16.5px / 1020 이하 15px / 880 이하 14.5px. 비선택 `#475569`, 선택·호버 `#0A2342`.
+- 넘버 뱃지 `.svc-tab-num`: `min-width 38px · height 27px · padding 0 11px · 11.5px` (1020 이하 34/25/11px, 880 이하 32/24/11px). 영역별 색은 `#svc-tab-1~5` 의 커스텀 프로퍼티(`--num-bg` / `--num-fg` / `--num-bg-on` / `--num-fg-on` / `--tab-accent`)로 준다 — 01 스카이 `#DCEBFC`/`#1B5AA0`, 02 민트 `#D8F1E8`/`#166552`, 03 라벤더 `#E7E1FA`/`#4E3A96`, 04 피치 `#FCE6D4`/`#984B14`, 05 로즈 `#F6DFEA`/`#8A2E57` (선택 시 `#C3DDFB`·`#BAE6D7`·`#D5CAF7`·`#F9D3B4`·`#EFC6DA`).
+- 모션: 각 탭 `::after` 가 `height: 3px` 포인트 바로, 평소 `scaleX(0) opacity 0` → 호버 `scaleX(.65) opacity .65`(28ms 커브 `cubic-bezier(.22,1,.36,1)`), 선택 `scaleX(1) opacity 1`. 호버 시 뱃지 `scale(1.08) translateY(-1px)`, 라벨 `translateY(-1.5px)`. `prefers-reduced-motion` 에서는 전역 규칙이 전환을 끈다.
+- 확인: 배포 후 라이브 1440에서 라벨 16.5px·뱃지 5색·호버/선택 바 transform, 390에서 `overflow-x: auto`·라벨 14.5px·가로 넘침 0. 저장: `downloads/ikbiz-svc-pastel-c-desktop.png`·`ikbiz-svc-pastel-c-mobile.png`. style.css `?v=20261213v29`.
+
 ## 배경
 
 - 히어로·문의 섹션: 사진 없이 딥블루 그라데이션 + 은은한 그리드.
