@@ -41,7 +41,7 @@
   /* ── column data ──────────────────────────────────────────────────────
      새 글을 올릴 때: 아래 COLS 맨 앞에 한 줄 추가하고,
      <template id="col-N"> 본문을 index.html 아래쪽에 추가하면 됩니다.
-     각 섹션은 자기 종류의 최신 2편을 그리고, 아카이브는 전체를 보여 줍니다.
+     각 섹션은 자기 종류의 글을 모두 슬라이드 트랙에 그리고, 아카이브는 전체를 보여 줍니다.
      kind: "column" = 실무 칼럼, "issue" = 동향 이슈
      date: YYYY-MM-DD (아카이브의 월 구분과 정렬에 쓰입니다) */
   var COLS = [
@@ -132,7 +132,7 @@
       var grid = document.getElementById(pair[1]);
       if (!grid) return;
       var list = ofKind(pair[0]);
-      list.slice(0, 2).forEach(function (c, i) {
+      list.forEach(function (c, i) {
         grid.appendChild(buildCard(c, i + 1));
       });
       document.querySelectorAll('[data-count="' + pair[0] + '"]').forEach(function (el) {
@@ -210,91 +210,138 @@
 
   if (svcTabs.length) renderService(0, false);
 
-  /* ── mobile swipe carousels ─────────────────────────────────────────
-     the briefing cards and the case cards scroll sideways with snapping on
-     phones; the dots below follow the position and jump on tap. */
-  var swipeGroups = [];
+  /* ── briefing carousels — 실무 칼럼 · 동향 이슈 ─────────────────────
+     두 섹션의 카드는 수행 사례와 같은 한 줄 트랙에 모두 늘어섭니다.
+     넓은 화면은 두 장씩, 폰은 한 장씩(다음 카드가 살짝 보임) 보이고,
+     좌우 화살표·페이지 카운터·점이 스냅된 위치를 그대로 따라갑니다. */
+  var slideGroups = [];
 
-  function cardStep(host) {
-    var first = host.firstElementChild;
-    if (!first) return 0;
-    var s = window.getComputedStyle(host);
-    var gap = parseFloat(s.columnGap || s.gap || "0") || 0;
-    return first.getBoundingClientRect().width + gap;
-  }
+  function buildSlides(cfg) {
+    var track = document.getElementById(cfg.track);
+    var dots = document.getElementById(cfg.dots);
+    var prev = document.getElementById(cfg.prev);
+    var next = document.getElementById(cfg.next);
+    var count = document.getElementById(cfg.count);
+    if (!track || !dots || !prev || !next || !count) return;
+    if (!track.children.length) return;
 
-  function swipeIndex(host) {
-    var step = cardStep(host);
-    if (!step) return 0;
-    var i = Math.round(host.scrollLeft / step);
-    return Math.max(0, Math.min(host.children.length - 1, i));
-  }
+    function gap() {
+      var s = window.getComputedStyle(track);
+      return parseFloat(s.columnGap || s.gap || "0") || 0;
+    }
 
-  function syncDots(group) {
-    var host = group.host;
-    var dots = group.dots;
-    var range = host.scrollWidth - host.clientWidth;
-    dots.style.display = range > 4 ? "" : "none";
-    var i = swipeIndex(host);
-    Array.prototype.forEach.call(dots.children, function (d, j) {
-      if (j === i) d.setAttribute("aria-current", "true");
-      else d.removeAttribute("aria-current");
-    });
-  }
+    function cardStep() {
+      var first = track.children[0];
+      return first ? first.getBoundingClientRect().width + gap() : 0;
+    }
 
-  function buildSwipe(id, label) {
-    var host = document.getElementById(id);
-    if (!host || !host.children.length) return;
+    function perView() {
+      var step = cardStep();
+      if (!step || !track.clientWidth) return 1;
+      return Math.max(1, Math.round((track.clientWidth + gap()) / step));
+    }
 
-    var dots = document.createElement("div");
-    dots.className = "swipe-dots";
-    dots.setAttribute("role", "group");
-    dots.setAttribute("aria-label", label + " 카드 넘기기");
+    function pageCount() {
+      return Math.max(1, Math.ceil(track.children.length / perView()));
+    }
 
-    Array.prototype.forEach.call(host.children, function (card, i) {
-      var b = document.createElement("button");
-      b.type = "button";
-      b.className = "swipe-dot";
-      b.setAttribute("aria-label", label + " " + (i + 1) + "번째 카드 보기");
-      if (i === 0) b.setAttribute("aria-current", "true");
-      b.addEventListener("click", function () {
-        var left = i * cardStep(host);
-        if (reduced() || !host.scrollTo) host.scrollLeft = left;
-        else host.scrollTo({ left: left, behavior: "smooth" });
+    function maxScroll() {
+      return Math.max(0, track.scrollWidth - track.clientWidth);
+    }
+
+    /* +1px: 마지막 페이지는 스크롤이 끝에서 잘려 정확히 반 페이지 지점에
+       서므로, 0.5 경계에서 반올림이 흔들리지 않게 살짝 민다. */
+    function page() {
+      var pageStep = cardStep() * perView();
+      if (!pageStep) return 0;
+      var cur = Math.round((track.scrollLeft + 1) / pageStep);
+      return Math.max(0, Math.min(pageCount() - 1, cur));
+    }
+
+    function sync() {
+      var pages = pageCount();
+      var cur = page();
+      count.textContent = (cur + 1) + " / " + pages;
+      Array.prototype.forEach.call(dots.children, function (d, j) {
+        if (j === cur) d.setAttribute("aria-current", "true");
+        else d.removeAttribute("aria-current");
       });
-      dots.appendChild(b);
-    });
+      prev.disabled = cur <= 0;
+      next.disabled = cur >= pages - 1;
+    }
 
-    host.parentNode.insertBefore(dots, host.nextSibling);
+    function goTo(p, smooth) {
+      var target = Math.max(0, Math.min(pageCount() - 1, p));
+      var left = Math.min(target * cardStep() * perView(), maxScroll());
+      if (smooth && !reduced() && track.scrollTo) {
+        track.scrollTo({ left: left, behavior: "smooth" });
+      } else {
+        track.scrollLeft = left;
+        sync();
+      }
+    }
 
-    var group = { host: host, dots: dots };
-    swipeGroups.push(group);
+    function buildDots() {
+      var pages = pageCount();
+      dots.innerHTML = "";
+      for (var i = 0; i < pages; i++) {
+        (function (idx) {
+          var b = document.createElement("button");
+          b.type = "button";
+          b.className = "brief-dot";
+          b.setAttribute("aria-label", (idx + 1) + "번째 페이지 보기");
+          b.addEventListener("click", function () { goTo(idx, true); });
+          dots.appendChild(b);
+        })(i);
+      }
+      dots.style.display = pages > 1 ? "" : "none";
+    }
+
+    function rebuild() {
+      track.scrollLeft = 0;          // 화면 폭이 바뀌면 카드 1부터 다시
+      buildDots();
+      sync();
+    }
+
+    buildDots();
+    sync();
+
+    prev.addEventListener("click", function () { goTo(page() - 1, true); });
+    next.addEventListener("click", function () { goTo(page() + 1, true); });
 
     var queued = false;
-    host.addEventListener("scroll", function () {
+    track.addEventListener("scroll", function () {
       if (queued) return;
       queued = true;
-      window.requestAnimationFrame(function () { queued = false; syncDots(group); });
+      window.requestAnimationFrame(function () { queued = false; sync(); });
     }, { passive: true });
 
-    syncDots(group);
+    /* the track is focusable, so the keyboard can page it too */
+    track.addEventListener("keydown", function (e) {
+      if (e.key === "ArrowRight") { e.preventDefault(); goTo(page() + 1, true); }
+      else if (e.key === "ArrowLeft") { e.preventDefault(); goTo(page() - 1, true); }
+    });
+
+    slideGroups.push({ rebuild: rebuild });
   }
 
-  buildSwipe("column-grid", "실무 칼럼");
-  buildSwipe("issue-grid", "동향 이슈");
+  buildSlides({ track: "column-grid", dots: "column-dots", prev: "column-prev", next: "column-next", count: "column-count" });
+  buildSlides({ track: "issue-grid", dots: "issue-dots", prev: "issue-prev", next: "issue-next", count: "issue-count" });
 
-  var swipeMQ = window.matchMedia("(max-width: 768px)");
-  function refreshSwipes() {
-    swipeGroups.forEach(function (g) { syncDots(g); });
-  }
-  if (swipeMQ.addEventListener) swipeMQ.addEventListener("change", refreshSwipes);
-  else if (swipeMQ.addListener) swipeMQ.addListener(refreshSwipes);
-
-  var swipeTimer = null;
+  var slideTimer = null;
   window.addEventListener("resize", function () {
-    window.clearTimeout(swipeTimer);
-    swipeTimer = window.setTimeout(refreshSwipes, 150);
+    window.clearTimeout(slideTimer);
+    slideTimer = window.setTimeout(function () {
+      slideGroups.forEach(function (g) { g.rebuild(); });
+    }, 160);
   });
+
+  /* 서체가 놓인 뒤 카드 폭이 미세하게 달라지므로 페이지 계산을 한 번 더 맞춘다 */
+  if (document.fonts && document.fonts.ready && document.fonts.ready.then) {
+    document.fonts.ready.then(function () {
+      slideGroups.forEach(function (g) { g.rebuild(); });
+    });
+  }
 
   /* ── cases — field filter over a horizontal snap carousel ───────────
      two cards per view on wide screens, one per view on phones; the arrows,

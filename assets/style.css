@@ -1188,9 +1188,28 @@ button {
 /* ── briefing cards ───────────────────────────────────────────────────── */
 
 .brief-grid {
-  display: grid;
-  grid-template-columns: repeat(2, minmax(0, 1fr));
+  display: flex;
+  align-items: stretch;
   gap: 18px;
+  padding: 6px 2px 8px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  -webkit-overflow-scrolling: touch;
+  overscroll-behavior-x: contain;
+  scrollbar-width: none;
+  outline: none;
+}
+
+.brief-grid::-webkit-scrollbar { display: none; }
+
+.brief-grid:focus-visible { box-shadow: 0 0 0 3px rgba(27, 108, 168, .16); border-radius: 18px; }
+
+/* 한 화면에 두 장. 남는 카드는 좌우 화살표·점·카운터로 넘긴다(수행 사례와 같은 조작감). */
+.brief-grid > .brief-card {
+  flex: 0 0 calc((100% - 18px) / 2);
+  scroll-snap-align: start;
+  scroll-snap-stop: always;
 }
 
 .brief-card {
@@ -1301,7 +1320,6 @@ button {
 }
 
 @media (max-width: 760px) {
-  .brief-grid { grid-template-columns: 1fr; }
   .brief-card { min-height: 0; }
 }
 
@@ -1703,7 +1721,8 @@ button {
 
 /* controls */
 
-.case-nav {
+.case-nav,
+.brief-nav {
   display: flex;
   align-items: center;
   justify-content: space-between;
@@ -1713,14 +1732,16 @@ button {
   border-top: 1px solid var(--line-soft);
 }
 
-.case-dots {
+.case-dots,
+.brief-dots {
   display: flex;
   align-items: center;
   gap: 1px;
   flex-wrap: wrap;
 }
 
-.case-dot {
+.case-dot,
+.brief-dot {
   width: 24px;
   height: 24px;
   padding: 0;
@@ -1731,7 +1752,8 @@ button {
   -webkit-tap-highlight-color: transparent;
 }
 
-.case-dot::before {
+.case-dot::before,
+.brief-dot::before {
   content: "";
   width: 7px;
   height: 7px;
@@ -1740,19 +1762,24 @@ button {
   transition: width .35s var(--ease-out), background-color .35s var(--ease-out);
 }
 
-.case-dot[aria-current="true"]::before { width: 20px; background: var(--accent); }
+.case-dot[aria-current="true"]::before,
+.brief-dot[aria-current="true"]::before { width: 20px; background: var(--accent); }
 
-.case-dot:focus-visible { outline: none; }
-.case-dot:focus-visible::before { box-shadow: 0 0 0 3px rgba(27, 108, 168, .22); }
+.case-dot:focus-visible,
+.brief-dot:focus-visible { outline: none; }
+.case-dot:focus-visible::before,
+.brief-dot:focus-visible::before { box-shadow: 0 0 0 3px rgba(27, 108, 168, .22); }
 
-.case-arrows {
+.case-arrows,
+.brief-arrows {
   display: flex;
   align-items: center;
   gap: 10px;
   margin-left: auto;
 }
 
-.case-arrow {
+.case-arrow,
+.brief-arrow {
   width: 42px;
   height: 42px;
   border-radius: 50%;
@@ -1766,15 +1793,19 @@ button {
 }
 
 .case-arrow:hover,
-.case-arrow:focus-visible {
+.case-arrow:focus-visible,
+.brief-arrow:hover,
+.brief-arrow:focus-visible {
   background: var(--navy);
   border-color: var(--navy);
   color: #fff;
 }
 
-.case-arrow:active { transform: scale(.95); }
+.case-arrow:active,
+.brief-arrow:active { transform: scale(.95); }
 
-.case-arrow:disabled {
+.case-arrow:disabled,
+.brief-arrow:disabled {
   opacity: .3;
   cursor: default;
   background: var(--white);
@@ -1782,7 +1813,8 @@ button {
   color: var(--navy);
 }
 
-.case-count {
+.case-count,
+.brief-page {
   min-width: 58px;
   text-align: center;
   font-family: var(--latin);
@@ -1799,12 +1831,18 @@ button {
   .case-item p { font-size: 15px; line-height: 1.75; }
   /* phones: arrows and counter on one centred line, dots beneath them, so
      ten page dots never wrap into a second ragged row */
-  .case-nav { flex-wrap: wrap; row-gap: 8px; gap: 10px; }
-  .case-arrows { order: 1; flex: 1 0 100%; justify-content: center; margin-left: 0; }
-  .case-dots { order: 2; flex: 1 0 100%; justify-content: center; gap: 0; }
-  .case-dot { width: 20px; }
-  .case-arrow { width: 40px; height: 40px; }
-  .case-count { min-width: 52px; font-size: 12px; }
+  .case-nav,
+  .brief-nav { flex-wrap: wrap; row-gap: 8px; gap: 10px; }
+  .case-arrows,
+  .brief-arrows { order: 1; flex: 1 0 100%; justify-content: center; margin-left: 0; }
+  .case-dots,
+  .brief-dots { order: 2; flex: 1 0 100%; justify-content: center; gap: 0; }
+  .case-dot,
+  .brief-dot { width: 20px; }
+  .case-arrow,
+  .brief-arrow { width: 40px; height: 40px; }
+  .case-count,
+  .brief-page { min-width: 52px; font-size: 12px; }
 }
 
 /* ── profile ──────────────────────────────────────────────────────────── */
@@ -2857,71 +2895,22 @@ body.is-locked .rail {
   will-change: transform;
 }
 
-/* ── mobile swipe carousels ───────────────────────────────────────────────
-   실무 칼럼 · 동향 이슈 · 수행 사례 cards turn into a snap-scrolling row on
-   phones, with the next card peeking in and dots that follow the position.
-   Desktop keeps the 2- and 3-column grids. */
-
-.swipe-dots {
-  display: none;
-  justify-content: center;
-  align-items: center;
-  gap: 2px;
-  margin-top: 14px;
-}
-
-.swipe-dot {
-  width: 24px;
-  height: 24px;
-  padding: 0;
-  border: 0;
-  background: none;
-  display: grid;
-  place-items: center;
-  -webkit-tap-highlight-color: transparent;
-}
-
-.swipe-dot::before {
-  content: "";
-  width: 6px;
-  height: 6px;
-  border-radius: 999px;
-  background: #C6D1DD;
-  transition: width .35s var(--ease-out), background-color .35s var(--ease-out);
-}
-
-.swipe-dot[aria-current="true"]::before {
-  width: 18px;
-  background: var(--accent);
-}
-
-.swipe-dot:focus-visible { outline: none; }
-.swipe-dot:focus-visible::before {
-  box-shadow: 0 0 0 3px rgba(27, 108, 168, .22);
-}
+/* ── briefing carousels on phones ─────────────────────────────────────────
+   실무 칼럼 · 동향 이슈 keep the same snap row as 수행 사례 on a phone: one
+   card per view with the next one peeking in, and the nav row beneath the
+   track carries the arrows, the page counter and the dots. */
 
 @media (max-width: 768px) {
-  .swipe-dots { display: flex; }
-
   .brief-grid {
-    display: flex;
-    grid-template-columns: none;
     gap: 12px;
-    overflow-x: auto;
     overflow-y: auto;
-    scroll-snap-type: x mandatory;
-    -webkit-overflow-scrolling: touch;
-    overscroll-behavior-x: contain;
     overscroll-behavior-y: auto;
-    scrollbar-width: none;
     padding-bottom: 34px;
     margin-bottom: -34px;
     touch-action: pan-x pan-y;
   }
 
-  .brief-grid::-webkit-scrollbar { display: none; }
-
-  .brief-grid > * {
+  .brief-grid > .brief-card {
     flex: 0 0 calc(100% - 52px);
     scroll-snap-align: start;
     scroll-snap-stop: always;
