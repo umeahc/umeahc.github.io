@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
-"""수행 사례 카드 검증 — 1440·1024·390에서 카드 10장의 제목/본문 높이·줄 수·넘침을 재고,
-01번(벤처)·02번(이노비즈) 문구가 기대 문장과 같은지 확인한다. 카드 문구를 고칠 때 돌린다.
+"""수행 사례 카드 검증 — 1440·1024·390에서 카드 11장의 제목/본문 높이·줄 수·넘침을 재고,
+01번(벤처)·02번(이노비즈)·09번(뿌리기업) 문구가 기대 문장과 같은지 확인한다. 카드 문구를 고칠 때 돌린다.
 
 실행: LD_LIBRARY_PATH=/workspace/.cache/browserlibs/sysroot/usr/lib/x86_64-linux-gnu python3 tools/verify_cases.py
       VERIFY_URL=http://127.0.0.1:8765/index.html?no_track=1 python3 tools/verify_cases.py   (로컬 점검)
@@ -20,6 +20,14 @@ CASE01_P_TAIL = "재심사를 거쳐 2024년 12월 벤처기업 확인을 최종
 CASE02_H3 = "자가진단 62항목·9주차 기록으로 이노비즈 통과"
 CASE02_P_TAIL = "기보 현장실사에 증빙 누락 없이 대응해 이노비즈 인증 심사를 최종 통과했습니다."
 CASE02_CLIENT_TAIL = "(주)낭***** · 광주 남구 · 2026.12"
+CASE09_H3 = "뿌리기업 확인으로 외국인근로자 추가고용 연계"
+CASE09_CHIP = "기업인증 · 뿌리기업"
+CASE09_CAT = "기업인증"
+CASE09_P_TAIL = (
+    "취득한 확인서로 외국인근로자(E-9) 20% 추가고용 한도와 "
+    "숙련기능인력(E-7-4) 전환 기준까지 바로 연계했습니다."
+)
+CASE09_CLIENT = "(주)미**** · 광주 광산구 · 2026.11"
 
 VIEWS = [
     ("desktop", {"width": 1440, "height": 900}, {}),
@@ -35,19 +43,21 @@ VIEWS = [
     ),
 ]
 
-MEASURE = """
-() => {
+MEASURE = """() => {
   const cards = [...document.querySelectorAll('.case-item')];
   return cards.map((c, i) => {
     const h3 = c.querySelector('h3');
     const p = c.querySelector('p');
     const cl = c.querySelector('.case-client');
+    const chip = c.querySelector('.chip');
     const lh = parseFloat(getComputedStyle(p).lineHeight);
     return {
       n: i + 1,
       h3: h3.textContent.trim(),
       p: p.textContent.trim(),
       client: cl ? cl.textContent.trim() : '',
+      chip: chip ? chip.textContent.trim() : '',
+      cat: c.getAttribute('data-cat') || '',
       h3H: Math.round(h3.offsetHeight),
       pH: Math.round(p.offsetHeight),
       pLines: Math.round(p.offsetHeight / lh),
@@ -59,6 +69,25 @@ MEASURE = """
 }
 """
 
+
+FILTER_EVAL = """
+() => {
+  const out = {};
+  document.querySelectorAll('.case-filter').forEach(b => {
+    const c = b.querySelector('[data-cat-count]');
+    out[b.getAttribute('data-cat')] = {
+      label: b.textContent.replace(/\\s+/g, ' ').trim(),
+      count: c ? c.textContent.trim() : '',
+      hidden: b.hidden,
+    };
+  });
+  const vis = [...document.querySelectorAll('.case-item')].filter(
+    el => !el.hasAttribute('hidden'));
+  out.visible = vis.length;
+  out.visibleNums = vis.map(el => el.querySelector('.case-num').textContent.trim());
+  return out;
+}
+"""
 
 def main() -> int:
     failures = []
@@ -92,6 +121,17 @@ def main() -> int:
                 failures.append(f"{name}: 02번 본문 불일치 — {c2['p']!r}")
             if c2["client"] != CASE02_CLIENT_TAIL:
                 failures.append(f"{name}: 02번 업체표기 불일치 — {c2['client']!r}")
+            c9 = cards[8]
+            if c9["h3"] != CASE09_H3:
+                failures.append(f"{name}: 09번 제목 불일치 — {c9['h3']!r}")
+            if c9["chip"] != CASE09_CHIP:
+                failures.append(f"{name}: 09번 분류칩 불일치 — {c9['chip']!r}")
+            if c9["cat"] != CASE09_CAT:
+                failures.append(f"{name}: 09번 data-cat 불일치 — {c9['cat']!r}")
+            if not c9["p"].endswith(CASE09_P_TAIL):
+                failures.append(f"{name}: 09번 본문 불일치 — {c9['p']!r}")
+            if c9["client"] != CASE09_CLIENT:
+                failures.append(f"{name}: 09번 업체표기 불일치 — {c9['client']!r}")
             for c in cards:
                 if c["overflow"]:
                     failures.append(f"{name}: {c['n']}번 카드 내용 넘침")
@@ -107,6 +147,25 @@ def main() -> int:
                 f"{[c['pLines'] for c in cards]} h3H={[c['h3H'] for c in cards]} "
                 f"heights={heights} console_errors={len(errors)}"
             )
+            filters = page.evaluate(FILTER_EVAL)
+            if filters["기업인증"]["count"] != "4" or filters["공공조달"]["count"] != "1":
+                failures.append(f"{name}: 분야 칩 숫자 불일치 — {filters}")
+            page.click('button.case-filter[data-cat="기업인증"]')
+            page.wait_for_timeout(400)
+            cert = page.evaluate(FILTER_EVAL)
+            if cert["visible"] != 4 or "09" not in cert["visibleNums"]:
+                failures.append(f"{name}: 기업인증 필터에 09번 미포함 — {cert}")
+            page.click('button.case-filter[data-cat="공공조달"]')
+            page.wait_for_timeout(400)
+            proc = page.evaluate(FILTER_EVAL)
+            if proc["visible"] != 1 or "09" in proc["visibleNums"]:
+                failures.append(f"{name}: 공공조달 필터에 09번이 남음 — {proc}")
+            page.click('button.case-filter:has-text("전체")')
+            page.wait_for_timeout(400)
+            page.evaluate(
+                "document.querySelector('#research').scrollIntoView({block:'center'})"
+            )
+            page.wait_for_timeout(700)
             page.screenshot(
                 path=os.path.join(OUT, f"ikbiz-case01-{name}.png"),
                 clip=page.evaluate(
