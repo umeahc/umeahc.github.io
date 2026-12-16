@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """수행 사례 카드 검증 — 1440·1024·390에서 카드 10장의 제목/본문 높이·줄 수·넘침을 재고,
-01번(벤처) 문구가 기대 문장과 같은지 확인한다. 카드 문구를 고칠 때 돌린다.
+01번(벤처)·02번(이노비즈) 문구가 기대 문장과 같은지 확인한다. 카드 문구를 고칠 때 돌린다.
 
 실행: LD_LIBRARY_PATH=/workspace/.cache/browserlibs/sysroot/usr/lib/x86_64-linux-gnu python3 tools/verify_cases.py
       VERIFY_URL=http://127.0.0.1:8765/index.html?no_track=1 python3 tools/verify_cases.py   (로컬 점검)
@@ -17,6 +17,9 @@ OUT = os.path.join(os.path.dirname(os.path.dirname(ROOT)), "downloads")
 CASE01_H3 = "자체 신청 탈락 후 재심사로 통과한 벤처 확인"
 CASE01_P_HEAD = "회사 자체적으로 1차 신청을 진행했다가"
 CASE01_P_TAIL = "재심사를 거쳐 2024년 12월 벤처기업 확인을 최종 통과했습니다."
+CASE02_H3 = "자가진단 62항목·9주차 기록으로 이노비즈 통과"
+CASE02_P_TAIL = "기보 현장실사에 증빙 누락 없이 대응해 2026년 12월 이노비즈 인증을 최종 통과했습니다."
+CASE02_CLIENT_TAIL = "(주)낭***** · 광주 남구 · 2026.12"
 
 VIEWS = [
     ("desktop", {"width": 1440, "height": 900}, {}),
@@ -38,11 +41,13 @@ MEASURE = """
   return cards.map((c, i) => {
     const h3 = c.querySelector('h3');
     const p = c.querySelector('p');
+    const cl = c.querySelector('.case-client');
     const lh = parseFloat(getComputedStyle(p).lineHeight);
     return {
       n: i + 1,
       h3: h3.textContent.trim(),
       p: p.textContent.trim(),
+      client: cl ? cl.textContent.trim() : '',
       h3H: Math.round(h3.offsetHeight),
       pH: Math.round(p.offsetHeight),
       pLines: Math.round(p.offsetHeight / lh),
@@ -80,6 +85,13 @@ def main() -> int:
                 failures.append(f"{name}: 01번 제목 불일치 — {c1['h3']!r}")
             if not (CASE01_P_HEAD in c1["p"] and c1["p"].endswith(CASE01_P_TAIL)):
                 failures.append(f"{name}: 01번 본문 불일치 — {c1['p']!r}")
+            c2 = cards[1]
+            if c2["h3"] != CASE02_H3:
+                failures.append(f"{name}: 02번 제목 불일치 — {c2['h3']!r}")
+            if not c2["p"].endswith(CASE02_P_TAIL):
+                failures.append(f"{name}: 02번 본문 불일치 — {c2['p']!r}")
+            if c2["client"] != CASE02_CLIENT_TAIL:
+                failures.append(f"{name}: 02번 업체표기 불일치 — {c2['client']!r}")
             for c in cards:
                 if c["overflow"]:
                     failures.append(f"{name}: {c['n']}번 카드 내용 넘침")
