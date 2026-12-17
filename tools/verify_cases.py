@@ -1,6 +1,7 @@
 #!/usr/bin/env python3
-"""수행 사례 카드 검증 — 1440·1024·390에서 카드 11장의 제목/본문 높이·줄 수·넘침을 재고,
-01번(벤처)·02번(이노비즈)·09번(뿌리기업) 문구가 기대 문장과 같은지 확인한다. 카드 문구를 고칠 때 돌린다.
+"""수행 사례 카드 검증 — 1440·1024·390에서 카드 12장의 제목/본문 높이·줄 수·넘침을 재고,
+01번(벤처)·02번(이노비즈)·09번(뿌리기업)·12번(공공조달 상생협력) 문구와 분야 칩 숫자가
+기대값과 같은지 확인한다. 카드 문구를 고칠 때 돌린다.
 
 실행: LD_LIBRARY_PATH=/workspace/.cache/browserlibs/sysroot/usr/lib/x86_64-linux-gnu python3 tools/verify_cases.py
       VERIFY_URL=http://127.0.0.1:8765/index.html?no_track=1 python3 tools/verify_cases.py   (로컬 점검)
@@ -28,6 +29,12 @@ CASE09_P_TAIL = (
     "숙련기능인력(E-7-4) 전환 기준까지 바로 연계했습니다."
 )
 CASE09_CLIENT = "(주)미**** · 광주 광산구 · 2026.11"
+CASE12_H3 = "직접생산 미보유 기업의 조달 진입·상생협력 설계"
+CASE12_CHIP = "공공조달 · 상생협력·MAS"
+CASE12_CAT = "공공조달"
+CASE12_CLIENT = "기***(주) · 전남 나주 · 2022.01"
+CASE12_P_HEAD = "보차도용 콘크리트블록 특허를 보유했으나 자체 생산설비가 없는 기업을 대상으로"
+CASE12_P_TAIL = "협력기업 연계 MAS 등록 절차까지 일괄 설계했습니다."
 
 VIEWS = [
     ("desktop", {"width": 1440, "height": 900}, {}),
@@ -132,6 +139,19 @@ def main() -> int:
                 failures.append(f"{name}: 09번 본문 불일치 — {c9['p']!r}")
             if c9["client"] != CASE09_CLIENT:
                 failures.append(f"{name}: 09번 업체표기 불일치 — {c9['client']!r}")
+            if len(cards) != 12:
+                failures.append(f"{name}: 카드 수 {len(cards)}장(12장 기대)")
+            c12 = cards[11]
+            if c12["h3"] != CASE12_H3:
+                failures.append(f"{name}: 12번 제목 불일치 — {c12['h3']!r}")
+            if c12["chip"] != CASE12_CHIP:
+                failures.append(f"{name}: 12번 분류칩 불일치 — {c12['chip']!r}")
+            if c12["cat"] != CASE12_CAT:
+                failures.append(f"{name}: 12번 data-cat 불일치 — {c12['cat']!r}")
+            if c12["client"] != CASE12_CLIENT:
+                failures.append(f"{name}: 12번 업체표기 불일치 — {c12['client']!r}")
+            if not (CASE12_P_HEAD in c12["p"] and c12["p"].endswith(CASE12_P_TAIL)):
+                failures.append(f"{name}: 12번 본문 불일치 — {c12['p']!r}")
             for c in cards:
                 if c["overflow"]:
                     failures.append(f"{name}: {c['n']}번 카드 내용 넘침")
@@ -148,7 +168,11 @@ def main() -> int:
                 f"heights={heights} console_errors={len(errors)}"
             )
             filters = page.evaluate(FILTER_EVAL)
-            if filters["기업인증"]["count"] != "4" or filters["공공조달"]["count"] != "1":
+            if (
+                filters["all"]["count"] != "12"
+                or filters["기업인증"]["count"] != "4"
+                or filters["공공조달"]["count"] != "2"
+            ):
                 failures.append(f"{name}: 분야 칩 숫자 불일치 — {filters}")
             page.click('button.case-filter[data-cat="기업인증"]')
             page.wait_for_timeout(400)
@@ -158,7 +182,9 @@ def main() -> int:
             page.click('button.case-filter[data-cat="공공조달"]')
             page.wait_for_timeout(400)
             proc = page.evaluate(FILTER_EVAL)
-            if proc["visible"] != 1 or "09" in proc["visibleNums"]:
+            if proc["visible"] != 2 or "12" not in proc["visibleNums"]:
+                failures.append(f"{name}: 공공조달 필터 2장(03·12) 아님 — {proc}")
+            if "09" in proc["visibleNums"]:
                 failures.append(f"{name}: 공공조달 필터에 09번이 남음 — {proc}")
             page.click('button.case-filter:has-text("전체")')
             page.wait_for_timeout(400)
