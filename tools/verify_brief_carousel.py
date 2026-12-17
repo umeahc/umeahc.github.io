@@ -8,7 +8,7 @@
   3) 다음 화살표를 끝까지 눌러 마지막 페이지에서 counter·점·disabled 상태가 맞물린다
      (마지막 페이지에서 next disabled, 첫 페이지에서 prev disabled).
   4) 이전 화살표·점 클릭으로 되돌아온다. 스와이프(가로 스크롤)도 페이지를 넘긴다.
-  5) 수행 사례 트랙(11장)은 그대로 1/6 으로 동작한다.
+  5) 수행 사례 트랙(12장)은 그대로 1/6 으로 동작한다.
   6) '칼럼 전체 보기'·'동향 전체 보기' → 아카이브 모달(전체/실무 칼럼/동향 이슈 필터)이 열린다.
   7) 카드 클릭 → 글 모달, Esc 닫힘.
   8) 카드 높이가 같고, 콘솔 에러·4xx/5xx·가로 넘침이 없다.
@@ -159,7 +159,7 @@ with sync_playwright() as p:
           dots: document.querySelectorAll('#case-dots .case-dot').length
         })""")
         view["cases"] = cases
-        check(cases["cards"] == 11, f"[{name}] 수행 사례 카드 {cases['cards']}")
+        check(cases["cards"] == 12, f"[{name}] 수행 사례 카드 {cases['cards']}")
         check(cases["dots"] == int(cases["count"].split("/")[1]),
               f"[{name}] 수행 사례 점 {cases['dots']} vs 카운터 {cases['count']}")
 
