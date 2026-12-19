@@ -2,9 +2,9 @@
 """실무 칼럼·동향 이슈 좌우 슬라이드 검증 (2026-12-16).
 
 확인하는 것
-  1) 두 섹션의 카드가 자기 종류의 글을 모두 트랙에 싣는다 — 실무 칼럼 5, 동향 이슈 3
+  1) 두 섹션의 카드가 자기 종류의 글을 모두 트랙에 싣는다 — 실무 칼럼 6, 동향 이슈 4
   2) 넓은 화면(1440·1024·820)은 한 화면 2장 → 실무 칼럼 3페이지·동향 이슈 2페이지,
-     폰(390)은 1장 → 5페이지·3페이지. 카운터·점 개수가 같다.
+     폰(390)은 1장 → 6페이지·4페이지. 카운터·점 개수가 같다.
   3) 다음 화살표를 끝까지 눌러 마지막 페이지에서 counter·점·disabled 상태가 맞물린다
      (마지막 페이지에서 next disabled, 첫 페이지에서 prev disabled).
   4) 이전 화살표·점 클릭으로 되돌아온다. 스와이프(가로 스크롤)도 페이지를 넘긴다.
@@ -37,11 +37,11 @@ VIEWS = [
      {"has_touch": True, "is_mobile": True,
       "user_agent": "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) "
                     "AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.0 Mobile/15E148 Safari/604.1"},
-     {"column": 5, "issue": 3}),
+     {"column": 6, "issue": 4}),
 ]
 
 SECTIONS = {"column": "column-grid", "issue": "issue-grid"}
-STEPS = {"column": 5, "issue": 3}          # 트랙에 실리는 카드 수
+STEPS = {"column": 6, "issue": 4}          # 트랙에 실리는 카드 수
 
 STATE = """(kind) => {
   const t = document.getElementById(kind + '-grid');
@@ -181,16 +181,16 @@ with sync_playwright() as p:
             view["archive"][kind] = arch
             check(arch["open"], f"[{name}] {label} 모달이 열리지 않음")
             check(arch["title"] == "칼럼 아카이브", f"[{name}] {label} 모달 제목 {arch['title']!r}")
-            check(arch["rows"] == (5 if kind == "column" else 3),
+            check(arch["rows"] == (6 if kind == "column" else 4),
                   f"[{name}] {label} 목록 {arch['rows']}행")
             check(len(arch["filters"]) == 3, f"[{name}] {label} 필터 {arch['filters']}")
-            check(arch["filters"][0]["label"] == "전체 8", f"[{name}] {label} 전체 필터 {arch['filters'][0]['label']!r}")
+            check(arch["filters"][0]["label"] == "전체 10", f"[{name}] {label} 전체 필터 {arch['filters'][0]['label']!r}")
             on = [f for f in arch["filters"] if f["on"]]
             check(len(on) == 1 and on[0]["label"].startswith("실무 칼럼" if kind == "column" else "동향 이슈"),
                   f"[{name}] {label} 선택된 필터 {on}")
 
-            # 필터 전환 — 전체 8 · 실무 칼럼 5 · 동향 이슈 3
-            for idx, rows in ((0, 8), (1, 5), (2, 3)):
+            # 필터 전환 — 전체 10 · 실무 칼럼 6 · 동향 이슈 4
+            for idx, rows in ((0, 10), (1, 6), (2, 4)):
                 page.eval_on_selector_all(".arch-filter", f"els => els[{idx}].click()")
                 page.wait_for_timeout(450)
                 got = page.evaluate("() => document.querySelectorAll('.arch-row').length")
