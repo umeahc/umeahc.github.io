@@ -46,6 +46,18 @@
      date: YYYY-MM-DD (아카이브의 월 구분과 정렬에 쓰입니다) */
   var COLS = [
     {
+      src: "col-11", kind: "issue", date: "2026-12-27", cat: "세제·정책",
+      title: "2027년 달라지는 세법, 지방우대계수·점감·국내생산",
+      sub: "12.22 공포 · 2027.1.1 시행 · R&D·투자 지방우대계수 1.0~1.5 · 중소기업 감면 점감 · 가업상속 7.1",
+      one: "12월 2일 국회를 통과해 22일 공포된 세법이 대부분 1월 1일부터 시행됩니다. 기업 실무에 닿는 항목만 골랐습니다."
+    },
+    {
+      src: "col-12", kind: "column", date: "2026-12-27", cat: "조달 실무",
+      title: "2027년 조달청 비수도권 기업 우대 개편과 호남권 권역별 전략",
+      sub: "지방우대지수 고시 제2026-66호 · 적격심사 소재 0.5~1.5점 · 광주 5구 2권역 · 목포 등 3권역 · 전남 16개 군 4권역",
+      one: "적격심사·MAS 신인도 가점이 권역별로 갈립니다. 확정 고시와 추진 중인 규정 개정을 갈라서 봅니다."
+    },
+    {
       src: "col-9", kind: "issue", date: "2026-12-20", cat: "제조·공급망",
       title: "가공할만한 중국 선전의 제조 경쟁력",
       sub: "화창베이 · 공장점 · 2시간 공급망 · AI 설계 20분 · 시제품 2시간",
@@ -266,8 +278,12 @@
     function page() {
       var pageStep = cardStep() * perView();
       if (!pageStep) return 0;
+      var pages = pageCount();
+      /* 끝까지 스크롤한 상태는 반올림 경계(카드 수가 홀수면 정확히 반 페이지)에
+         걸려 1~2px 차이로 한 페이지 전으로 읽히므로, 끝에 닿았으면 마지막 페이지다. */
+      if (track.scrollLeft >= maxScroll() - 2) return pages - 1;
       var cur = Math.round((track.scrollLeft + 1) / pageStep);
-      return Math.max(0, Math.min(pageCount() - 1, cur));
+      return Math.max(0, Math.min(pages - 1, cur));
     }
 
     function sync() {
