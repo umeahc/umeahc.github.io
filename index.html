@@ -120,7 +120,7 @@
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700&display=block">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/orioncactus/pretendard@v1.3.9/dist/web/variable/pretendardvariable-dynamic-subset.min.css">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/gh/sunn-us/SUIT/fonts/variable/woff2/SUIT-Variable.css">
-<link rel="stylesheet" href="assets/style.css?v=20261216v31">
+<link rel="stylesheet" href="assets/style.css?v=20261230v32">
 <script>document.documentElement.className += " js";</script>
 <script>
 /* 첫 화면을 웹폰트가 준비된 뒤에 한 번에 그린다.
@@ -675,7 +675,10 @@
       <svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="1.6" aria-hidden="true"><path d="M19 12H6M11 6l-6 6 6 6"/></svg>
       아카이브 목록
     </button>
-    <p class="modal-kicker" id="modal-kicker"></p>
+    <div class="modal-meta">
+      <p class="modal-kicker" id="modal-kicker"></p>
+      <p class="modal-date" id="modal-date" hidden>작성 <time id="modal-date-time"></time></p>
+    </div>
     <h2 id="modal-title"></h2>
     <p class="modal-sub" id="modal-sub"></p>
     <div class="modal-body" id="modal-body"></div>
@@ -1575,6 +1578,6 @@
   </figure>
 </div>
 
-<script src="assets/main.js?v=20261227v28"></script>
+<script src="assets/main.js?v=20261230v29"></script>
 </body>
 </html>

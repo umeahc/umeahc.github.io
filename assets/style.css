@@ -1266,6 +1266,29 @@ button {
   color: var(--accent-deep);
 }
 
+.brief-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  margin-top: -6px;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.4;
+  letter-spacing: .02em;
+  color: #7E8B9A;
+  white-space: nowrap;
+}
+
+.brief-date time {
+  font-family: var(--latin);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: #5F6E7E;
+}
+
+.brief-date[hidden] { display: none; }
+
 .brief-idx {
   font-family: var(--latin);
   font-size: 11px;
@@ -1491,11 +1514,23 @@ button {
 .arch-cat { font-size: 10.5px; color: var(--muted); }
 
 .arch-date {
-  font-family: var(--latin);
-  font-size: 10.5px;
-  letter-spacing: .05em;
-  color: #A6AFBB;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
   margin-left: auto;
+  font-size: 10.5px;
+  line-height: 1.5;
+  letter-spacing: .01em;
+  color: #8C98A6;
+  white-space: nowrap;
+}
+
+.arch-date time {
+  font-family: var(--latin);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: #6B7887;
 }
 
 .arch-title {
@@ -2556,6 +2591,7 @@ button {
 
 /* content settles inside the panel, a beat after it lands */
 .modal[open] .modal-kicker { animation: content-up .6s var(--ease-out) .12s both; }
+.modal[open] .modal-date   { animation: content-up .6s var(--ease-out) .16s both; }
 .modal[open] #modal-title  { animation: content-up .65s var(--ease-out) .18s both; }
 .modal[open] .modal-sub    { animation: content-up .65s var(--ease-out) .24s both; }
 .modal[open] .modal-body   { animation: content-up .7s var(--ease-out) .30s both; }
@@ -2564,6 +2600,7 @@ button {
 .modal.is-closing .modal-panel    { animation: sink .32s var(--ease-in-out) both; }
 
 .modal.is-closing .modal-kicker,
+.modal.is-closing .modal-date,
 .modal.is-closing #modal-title,
 .modal.is-closing .modal-sub,
 .modal.is-closing .modal-body { animation: none; }
@@ -2623,6 +2660,16 @@ button {
   color: var(--navy);
 }
 
+.modal-meta {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 8px 12px;
+  margin-bottom: 16px;
+}
+
+.modal-meta .modal-kicker { margin-bottom: 0; }
+
 .modal-kicker {
   display: inline-flex;
   align-items: center;
@@ -2638,6 +2685,28 @@ button {
   color: var(--accent-deep);
   margin-bottom: 16px;
 }
+
+.modal-date {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  font-size: 10.5px;
+  font-weight: 500;
+  line-height: 1.5;
+  letter-spacing: .02em;
+  color: var(--muted);
+  white-space: nowrap;
+}
+
+.modal-date time {
+  font-family: var(--latin);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: .05em;
+  color: #526173;
+}
+
+.modal-date[hidden] { display: none; }
 
 .modal-panel h2 {
   font-family: var(--display);

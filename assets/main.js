@@ -43,7 +43,7 @@
      <template id="col-N"> 본문을 index.html 아래쪽에 추가하면 됩니다.
      각 섹션은 자기 종류의 글을 모두 슬라이드 트랙에 그리고, 아카이브는 전체를 보여 줍니다.
      kind: "column" = 실무 칼럼, "issue" = 동향 이슈
-     date: YYYY-MM-DD (아카이브의 월 구분과 정렬에 쓰입니다) */
+     date: YYYY-MM-DD (정렬과 카드·아카이브·본문 모달의 작성일자에 쓰입니다) */
   var COLS = [
     {
       src: "col-11", kind: "issue", date: "2026-12-27", cat: "세제·정책",
@@ -123,6 +123,7 @@
 
   function kindLabel(kind) { return kind === "issue" ? "동향 이슈" : "실무 칼럼"; }
   function pad(n) { return (n < 10 ? "0" : "") + n; }
+  function dateDots(iso) { return (iso || "").replace(/-/g, "."); }
   function ofKind(kind) {
     return COLS.filter(function (c) { return c.kind === kind; });
   }
@@ -140,12 +141,17 @@
     b.setAttribute("data-title", c.title);
     b.setAttribute("data-sub", c.sub);
     b.setAttribute("data-src", c.src);
+    b.setAttribute("data-date", c.date);
     b.innerHTML =
       '<span class="brief-top"><span class="chip"></span><span class="brief-idx">' + pad(idx) + '</span></span>' +
+      '<span class="brief-date">작성 <time></time></span>' +
       '<h3></h3>' +
       '<span class="one-line"></span>' +
       '<span class="read">전문 읽기 <span aria-hidden="true">→</span></span>';
     b.querySelector(".chip").textContent = c.cat;
+    var cardDate = b.querySelector(".brief-date time");
+    cardDate.setAttribute("datetime", c.date);
+    cardDate.textContent = dateDots(c.date);
     b.querySelector("h3").textContent = c.title;
     b.querySelector(".one-line").textContent = c.one;
     return b;
@@ -671,6 +677,8 @@
   var modal = document.getElementById("modal");
   var panel = modal.querySelector(".modal-panel");
   var mKicker = document.getElementById("modal-kicker");
+  var mDate = document.getElementById("modal-date");
+  var mDateTime = document.getElementById("modal-date-time");
   var mTitle = document.getElementById("modal-title");
   var mSub = document.getElementById("modal-sub");
   var mBody = document.getElementById("modal-body");
@@ -701,8 +709,17 @@
     lockScroll();
   }
 
-  function showContent(kicker, title, sub, src) {
+  function showContent(kicker, title, sub, src, date) {
     mKicker.textContent = kicker || "";
+    if (date) {
+      mDate.hidden = false;
+      mDateTime.setAttribute("datetime", date);
+      mDateTime.textContent = dateDots(date);
+    } else {
+      mDate.hidden = true;
+      mDateTime.removeAttribute("datetime");
+      mDateTime.textContent = "";
+    }
     mTitle.textContent = title || "";
     mSub.textContent = sub || "";
     mBody.innerHTML = "";
@@ -724,7 +741,8 @@
     showContent(trigger.getAttribute("data-kicker"),
                 trigger.getAttribute("data-title"),
                 trigger.getAttribute("data-sub"),
-                src);
+                src,
+                trigger.getAttribute("data-date"));
 
     startModal();
     closeBtn.focus({ preventScroll: true });
@@ -747,7 +765,11 @@
     cat.textContent = c.cat;
     var date = document.createElement("span");
     date.className = "arch-date";
-    date.textContent = c.date.slice(5).replace("-", ".");
+    date.appendChild(document.createTextNode("작성 "));
+    var time = document.createElement("time");
+    time.setAttribute("datetime", c.date);
+    time.textContent = dateDots(c.date);
+    date.appendChild(time);
     meta.appendChild(kind);
     meta.appendChild(cat);
     meta.appendChild(date);
@@ -823,6 +845,9 @@
     if (modal.hasAttribute("hidden")) startModal();
     mBack.hidden = true;
     mKicker.textContent = "아카이브 · 실무 브리핑";
+    mDate.hidden = true;
+    mDateTime.removeAttribute("datetime");
+    mDateTime.textContent = "";
     mTitle.textContent = "칼럼 아카이브";
     mSub.textContent = "실무 칼럼 " + ofKind("column").length + "편 · 동향 이슈 " + ofKind("issue").length + "편";
     mBody.innerHTML = "";
@@ -831,7 +856,7 @@
   }
 
   function openColumn(c) {
-    showContent(kindLabel(c.kind) + " · " + c.cat, c.title, c.sub, c.src);
+    showContent(kindLabel(c.kind) + " · " + c.cat, c.title, c.sub, c.src, c.date);
     mBack.hidden = false;
     mBack.focus({ preventScroll: true });
   }
